@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OwlyChatBot", "OwlyChatBot.csproj", "{68BE021F-B821-4BAE-B490-A4870D1FFCFC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{68BE021F-B821-4BAE-B490-A4870D1FFCFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{68BE021F-B821-4BAE-B490-A4870D1FFCFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{68BE021F-B821-4BAE-B490-A4870D1FFCFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{68BE021F-B821-4BAE-B490-A4870D1FFCFC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
