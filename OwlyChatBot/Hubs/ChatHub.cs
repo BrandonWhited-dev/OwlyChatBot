@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 public class ChatHub : Hub
 {
     private readonly HttpClient _httpClient;
+    private readonly string _openAiApiKey = ""; // Store securely!
 
     /// <summary>
     /// Sets up the HttpClient 
@@ -41,7 +42,7 @@ public class ChatHub : Hub
     /// <summary>
     /// Sends the users message to chatgpt and recieves the response.
     /// </summary>
-    /// <param name="userMessage">The users message that they sent.</param>
+    /// <param name="userMessage">The users message</param>
     /// <returns>Chat GPT's response in a string.</returns>
     private async Task<string> GetChatGptResponse(string userMessage)
     {
