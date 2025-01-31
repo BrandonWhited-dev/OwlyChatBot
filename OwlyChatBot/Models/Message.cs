@@ -1,33 +1,28 @@
 ﻿namespace OwlyChatBot.Models
 {
     /// <summary>
-    /// Roles that are dictated by chat gpt's api
-    ///     system: the initial message that sets the purpose of the chatbot
-    ///     assistant: the responses from ChatGPT
-    ///     user: the messages user sends to ChatGPT
-    /// </summary>
-    public enum Roles
-    {
-        system,
-        assistant,
-        user
-    }
-    /// <summary>
-    /// Holds the data for a message sent or recieved
+    /// Represents a single message in the conversation, either from the user or the assistant (ChatGPT).
     /// </summary>
     public class Message
     {
-        private Roles role;
-        private string content;
+        /// <summary>
+        /// The role of the sender (user, assistant, etc.).
+        /// </summary>
+        public Roles Role { get; set; }
 
-        public Roles Role { get { return role; } set { role = value; } }
-        public string Content { get { return content; } set { content = value; } }
+        /// <summary>
+        /// The content of the message.
+        /// </summary>
+        public string Content { get; set; }
 
+        // Default constructor for Message.
         public Message() { }
+
+        // Constructor to initialize the Message with a role and content.
         public Message(Roles role, string content)
         {
-            this.role = role;
-            this.content = content;
+            Role = role;
+            Content = content;
         }
     }
 }
