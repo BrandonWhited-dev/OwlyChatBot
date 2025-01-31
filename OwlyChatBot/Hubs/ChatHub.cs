@@ -1,59 +1,93 @@
 ﻿using Microsoft.AspNetCore.SignalR;
-using System.Net.Http;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
+using System.Text;
+using OwlyChatBot.Models; // Import the Models namespace
 
-/// <summary>
-/// This Class will manage the state of the chat log using SignalR
-/// </summary>
 public class ChatHub : Hub
 {
     private readonly HttpClient _httpClient;
-    private readonly string _openAiApiKey = ""; // Store securely!
+
+    // Dictionary to store message history per connection (or user)
+    private static Dictionary<string, ChatLog> userChatHistory = new Dictionary<string, ChatLog>();
 
     /// <summary>
-    /// Sets up the HttpClient 
+    /// Constructor for the ChatHub. Initializes the HttpClient for making API calls to OpenAI.
     /// </summary>
-    /// <param name="httpClient"></param>
+    /// <param name="httpClient">The HTTP client to interact with external APIs (e.g., OpenAI).</param>
     public ChatHub(HttpClient httpClient)
     {
         _httpClient = httpClient;
     }
 
     /// <summary>
-    /// Async method for the user to send a message in the chat. 
+    /// Called when a client connects to the Hub. Sends the message history of the user (if any) to the newly connected client.
     /// </summary>
-    /// <param name="user">Users name. (Temple Student, Owly)</param>
-    /// <param name="message">The actual content of the message.</param>
-    /// <returns></returns>
+    /// <returns>A Task representing the asynchronous operation.</returns>
+    public override Task OnConnectedAsync()
+    {
+        // Send the message history to the newly connected client
+        if (userChatHistory.ContainsKey(Context.ConnectionId))
+        {
+            foreach (var msg in userChatHistory[Context.ConnectionId].Messages)
+            {
+                Clients.Caller.SendAsync("ReceiveMessage", msg.Role.ToString(), msg.Content);
+            }
+        }
+        return base.OnConnectedAsync();
+    }
+
+    /// <summary>
+    /// Called when a user sends a message. It stores the message in the user's history, sends it to all clients, 
+    /// and then calls the ChatGPT API to get a response based on the conversation history.
+    /// </summary>
+    /// <param name="user">The name of the user sending the message.</param>
+    /// <param name="message">The content of the message being sent.</param>
+    /// <returns>A Task representing the asynchronous operation.</returns>
     public async Task SendMessage(string user, string message)
     {
-        // Send user message to all clients
+        // Add the user message to the chat log (based on connection ID)
+        var newMessage = new Message { Role = Roles.user, Content = message };
+
+        // Store the message for this user
+        if (!userChatHistory.ContainsKey(Context.ConnectionId))
+        {
+            userChatHistory[Context.ConnectionId] = new ChatLog();
+        }
+
+        userChatHistory[Context.ConnectionId].AddMessage(newMessage);
+
+        // Send the new message to all connected clients
         await Clients.All.SendAsync("ReceiveMessage", user, message);
 
-        // Call OpenAI API
-        string chatGptResponse = await GetChatGptResponse(message);
+        // Get the full conversation history for this user (all user and bot messages)
+        var conversationHistory = userChatHistory[Context.ConnectionId];
 
-        // Send ChatGPT response back to clients
+        // Prepare the conversation for ChatGPT API (sending both user and bot messages)
+        string chatGptResponse = await GetChatGptResponse(conversationHistory);
+
+        // Send ChatGPT response back to all clients
         await Clients.All.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
     }
 
     /// <summary>
-    /// Sends the users message to chatgpt and recieves the response.
+    /// Sends the user's message history to the ChatGPT API to get a response, including both user and bot messages.
     /// </summary>
-    /// <param name="userMessage">The users message</param>
-    /// <returns>Chat GPT's response in a string.</returns>
-    private async Task<string> GetChatGptResponse(string userMessage)
+    /// <param name="conversationHistory">The list of messages from the user and the bot.</param>
+    /// <returns>The response from the ChatGPT API as a string.</returns>
+    private async Task<string> GetChatGptResponse(ChatLog conversationHistory)
     {
+        // Prepare the list of messages for ChatGPT (user and bot messages)
+        var messages = new List<object>();
+
+        foreach (var msg in conversationHistory.Messages)
+        {
+            messages.Add(new { role = msg.Role.ToString(), content = msg.Content });
+        }
+
         var requestBody = new
         {
             model = "gpt-3.5-turbo",
-            messages = new[]
-            {
-                new { role = "system", content = "Your name is Owly, and you are a supportive mental health assistant. You provide kind, helpful, and encouraging responses." },
-                new { role = "user", content = userMessage }
-            }
+            messages = messages
         };
 
         var requestJson = JsonSerializer.Serialize(requestBody);
