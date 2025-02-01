@@ -400,4 +400,4 @@ FodyWeavers.xsd
 *.sln.iml
 
 #Ignore AppData.json
-appsettings.json
+OwlyChatBot/appsettings.json
