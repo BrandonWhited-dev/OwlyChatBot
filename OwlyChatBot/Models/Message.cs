@@ -6,7 +6,7 @@
     public class Message
     {
         /// <summary>
-        /// The role of the sender (user, assistant, etc.).
+        /// The role of the sender (system, user, assistant).
         /// </summary>
         public Roles Role { get; set; }
 
