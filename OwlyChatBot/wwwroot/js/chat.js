@@ -22,3 +22,4 @@ document.getElementById("sendButton").addEventListener("click", function () {
 
     document.getElementById("messageInput").value = ''; // Clear input after sending
 });
+
