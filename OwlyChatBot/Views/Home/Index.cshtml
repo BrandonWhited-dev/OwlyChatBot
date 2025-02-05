@@ -1,26 +1,69 @@
-﻿@{
-    ViewData["Title"] = "Chat";
-}
+﻿<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-<div class="container">
-    <div class="row p-1">
-        <div class="col-1">Message</div>
-        <div class="col-5"><input type="text" class="w-100" id="messageInput" /></div>
+<style>
+    .chatContainer {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 80vh;
+        width: 100%;
+        max-width: 100vw;
+        margin: auto;
+        padding: 10px;
+    }
+
+    /* Message Area with Smaller Centered Image */
+    .messageArea {
+        flex-grow: 1;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        padding: 15px;
+        border-radius: 8px;
+        width: 100%;
+        /* Background Image (Smaller and Centered) */
+        background-image: url('/images/owly.png'); /* Adjust path */
+        background-size: 150px; /* Adjust size of the image */
+        background-position: center;
+        background-repeat: no-repeat;
+        /* Slight Transparency */
+        background-color: rgba(255, 255, 255, 0.7); /* White background with opacity */
+    }
+
+    /* Input Area */
+    .inputArea {
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        background: white;
+        position: sticky;
+        bottom: 0;
+        width: 100%;
+    }
+
+        .inputArea input {
+            flex-grow: 1;
+        }
+
+    .sendButton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 18px;
+    }
+</style>
+
+<!-- Chat Container -->
+<div class="container-fluid chatContainer">
+    <div class="messageArea">
+        <ul id="messagesList" class="list-group"></ul>
     </div>
-    <div class="row p-1">
-        <div class="col-6 text-end">
-            <input type="button" id="sendButton" value="Send Message" />
-        </div>
-    </div>
-    <div class="row p-1">
-        <div class="col-6">
-            <hr />
-        </div>
-    </div>
-    <div class="row p-1">
-        <div class="col-6">
-            <ul id="messagesList"></ul>
-        </div>
+
+    <div class="inputArea">
+        <input type="text" class="form-control" id="messageInput" placeholder="Type a message..." />
+        <button id="sendButton" class="btn btn-primary sendButton">
+            <i class="fas fa-paper-plane"></i> <!-- FontAwesome arrow icon -->
+        </button>
     </div>
 </div>
 
