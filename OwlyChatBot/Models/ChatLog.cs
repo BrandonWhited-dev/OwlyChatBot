@@ -15,6 +15,13 @@ namespace OwlyChatBot.Models
         /// </summary>
         private string model = "gpt-3.5-turbo";
 
+        private Session currentSession;
+
+        public Session CurrentSession
+        {
+            get { return currentSession; }
+        }
+
         // Public getter for accessing the model name
         public string Model { get => model; }
 
@@ -36,6 +43,8 @@ namespace OwlyChatBot.Models
         {
             // Add a system message to introduce the bot and its purpose.
             messages.Add(new Message(Roles.system, "Your name is Owly. You are a mental health chatbot for Temple University. If during the conversation you think a student needs professional help, link them to https://temple.edu"));
+            // Start session
+            currentSession = new Session();
         }
 
         /// <summary>
