@@ -39,7 +39,7 @@ public class ChatHub : Hub
         ChatLog chatLog = userChatHistory[connectionId];
 
         // Send an empty user message to trigger an automatic bot response
-        chatLog.AddMessage(new Message(Roles.user, "")); 
+        chatLog.AddMessage(new Message(Roles.user, ""));
 
         // Get ChatGPT response based on just the system message
         string chatGptResponse = await GetChatGptResponse(chatLog);
@@ -82,6 +82,9 @@ public class ChatHub : Hub
 
         // Prepare the conversation for ChatGPT API (sending both user and bot messages)
         string chatGptResponse = await GetChatGptResponse(conversationHistory);
+
+        // Add response to chat history
+        userChatHistory[Context.ConnectionId].AddMessage(new Message(Roles.assistant, chatGptResponse));
 
         // Send ChatGPT response back to all clients (or use Clients.Caller for private messages)
         await Clients.All.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
