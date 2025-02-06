@@ -29,6 +29,7 @@ namespace OwlyChatBot.Models
         //  TODO refine initial prompt
         //  TODO add reourses to prompt
         //  TODO implement mood log into prompt
+
         /// <summary>
         /// Default constructor for ChatLog.
         /// Initializes the conversation with a system message setting the bot's identity.
