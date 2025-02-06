@@ -118,7 +118,6 @@ public class ChatHub : Hub
         return doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
     }
 
-
     /// <summary>
     /// Called when a client disconnects from the hub. This method is triggered when the user closes the browser tab, 
     /// loses connection, or disconnects manually.
@@ -129,6 +128,10 @@ public class ChatHub : Hub
     {
         // Retrieve the unique connection ID of the disconnected client
         string connectionId = Context.ConnectionId;
+
+        // TODO set end of session 
+        // TODO send session data to database
+        // TODO send chat log to OwlyStringReaderAPI
 
         // display chatlog to console
         Console.WriteLine($"Client with connection ID {connectionId} has disconnected.");
