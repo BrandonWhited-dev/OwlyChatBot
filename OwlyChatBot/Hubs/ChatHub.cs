@@ -36,7 +36,7 @@ public class ChatHub : Hub
             userChatHistory[connectionId] = new ChatLog();
         }
 
-        var chatLog = userChatHistory[connectionId];
+        ChatLog chatLog = userChatHistory[connectionId];
 
         // Send an empty user message to trigger an automatic bot response
         chatLog.AddMessage(new Message(Roles.user, "")); 
@@ -117,4 +117,30 @@ public class ChatHub : Hub
         using var doc = JsonDocument.Parse(responseJson);
         return doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
     }
+
+
+    /// <summary>
+    /// Called when a client disconnects from the hub. This method is triggered when the user closes the browser tab, 
+    /// loses connection, or disconnects manually.
+    /// </summary>
+    /// <param name="exception">The exception that caused the disconnection. Necessary for the base. </param>
+    /// <returns>A Task representing the asynchronous operation.</returns>
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        // Retrieve the unique connection ID of the disconnected client
+        string connectionId = Context.ConnectionId;
+
+        // display chatlog to console
+        Console.WriteLine($"Client with connection ID {connectionId} has disconnected.");
+        ChatLog chatLog = userChatHistory[connectionId];
+        foreach (var message in chatLog.Messages)
+        {
+            Console.WriteLine(message.Content);
+        }
+        Console.ReadLine();
+
+        // I am overriding the method, but I still one the proper cleanup to happen on disconnect from base.
+        await base.OnDisconnectedAsync(exception);
+    }
+
 }
