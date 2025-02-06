@@ -33,8 +33,8 @@ namespace OwlyChatBot.Models
         // Public getter for accessing the messages list
         public List<Message> Messages { get => messages; }
 
-        //  TODO refine initial prompt
-        //  TODO add reourses to prompt
+        //  TODO: refine initial prompt
+        //  TODO: add reourses to prompt
         /// <summary>
         /// Default constructor for ChatLog.
         /// Initializes the conversation with a system message setting the bot's identity.
