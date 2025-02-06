@@ -2,19 +2,12 @@
 {
     public class Session
     {
-        private int clientSessionID;
         private DateTime startTime;
         private DateTime endTime;
 
-        public Session(int clientSessionID, DateTime startTime)
+        public Session()
         {
-            this.clientSessionID = clientSessionID;
-            this.startTime = startTime;
-        }
-
-        public int ClientSessionID
-        {
-            get { return clientSessionID; }
+            this.startTime = DateTime.Now;
         }
 
         public DateTime StartTime
@@ -25,7 +18,11 @@
         public DateTime EndTime
         {
             get { return endTime; }
-            set { endTime = new DateTime(value.Ticks); }
+        }
+
+        public void End()
+        {
+            endTime = DateTime.Now;
         }
     }
 }
