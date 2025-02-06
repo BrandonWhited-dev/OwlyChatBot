@@ -129,13 +129,19 @@ public class ChatHub : Hub
         // Retrieve the unique connection ID of the disconnected client
         string connectionId = Context.ConnectionId;
 
-        // TODO set end of session 
+        // Gets chat log
+        ChatLog chatLog = userChatHistory[connectionId];
+        // End session
+        chatLog.CurrentSession.End();
+        // TODO send session time data to db
+
         // TODO send session data to database
         // TODO send chat log to OwlyStringReaderAPI
 
         // display chatlog to console
         Console.WriteLine($"Client with connection ID {connectionId} has disconnected.");
-        ChatLog chatLog = userChatHistory[connectionId];
+        Console.WriteLine(chatLog.CurrentSession.StartTime.ToString());
+        Console.WriteLine(chatLog.CurrentSession.EndTime.ToString());
         foreach (var message in chatLog.Messages)
         {
             Console.WriteLine(message.Content);
