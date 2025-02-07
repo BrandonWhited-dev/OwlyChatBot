@@ -136,10 +136,11 @@ public class ChatHub : Hub
         ChatLog chatLog = userChatHistory[connectionId];
         // End session
         chatLog.CurrentSession.End();
-        // TODO send session time data to db
 
-        // TODO send session data to database
-        // TODO send chat log to OwlyStringReaderAPI
+        // Send session data to DB for start and end time
+        WriteSession.CreateNew(chatLog.CurrentSession);
+
+        // TODO: send chat log to OwlyStringReaderAPI
 
         // display chatlog to console
         Console.WriteLine($"Client with connection ID {connectionId} has disconnected.");
