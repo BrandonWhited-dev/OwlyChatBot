@@ -1,0 +1,6 @@
+@OwlyResourseAPI_HostAddress = http://localhost:5047
+
+GET {{OwlyResourseAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
