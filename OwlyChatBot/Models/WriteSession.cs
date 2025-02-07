@@ -20,7 +20,7 @@ namespace OwlyChatBot.Models
             parameterEndTime.Value = session.EndTime;
             parameterEndTime.Direction = ParameterDirection.Input;
 
-            if (dbConnect.DoUpdate(sqlCommand))
+            if (dbConnect.DoUpdate(sqlCommand) > -1)
             {
                 return true;
             }
