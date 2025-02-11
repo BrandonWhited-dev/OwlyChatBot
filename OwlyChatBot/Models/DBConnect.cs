@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using MySql.Data.MySqlClient;
+using System.Data;
 using System.IO;
 
 public class DBConnect
@@ -7,9 +9,13 @@ public class DBConnect
     
     private readonly string connectionString;
 
-    public DBConnect(IConfiguration configuration)
+    public DBConnect()
     {
+        var configuration = new ConfigurationManager();
+        configuration.SetBasePath(Directory.GetCurrentDirectory()); 
+        configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
         connectionString = configuration.GetConnectionString("DefaultConnection");
+        Console.WriteLine("---"+connectionString);
     }
    
     public DataTable ExecuteQuery(SqlCommand command)
