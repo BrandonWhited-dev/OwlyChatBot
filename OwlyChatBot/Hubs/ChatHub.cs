@@ -136,9 +136,8 @@ public class ChatHub : Hub
         ChatLog chatLog = userChatHistory[connectionId];
         // End session
         chatLog.CurrentSession.End();
-
         // Send session data to DB for start and end time
-        WriteSession.CreateNew(chatLog.CurrentSession);
+        Console.WriteLine("Write Session to DB:" + WriteSession.CreateNew(chatLog.CurrentSession));
 
         // TODO: send chat log to OwlyStringReaderAPI
 
