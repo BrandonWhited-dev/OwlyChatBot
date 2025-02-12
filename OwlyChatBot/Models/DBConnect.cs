@@ -1,5 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using MySql.Data.MySqlClient;
 using System.Data;
 using System.IO;
@@ -18,14 +17,14 @@ public class DBConnect
         Console.WriteLine("---"+connectionString);
     }
    
-    public DataTable ExecuteQuery(SqlCommand command)
+    public DataTable ExecuteQuery(MySqlCommand command)
     {
         DataTable resultTable = new DataTable();
-        using (SqlConnection conn = new SqlConnection(connectionString))
+        using (MySqlConnection conn = new MySqlConnection(connectionString))
         {
             command.Connection = conn;
             conn.Open();
-            using (SqlDataReader reader = command.ExecuteReader())
+            using (MySqlDataReader reader = command.ExecuteReader())
             {
                 resultTable.Load(reader);
             }
@@ -33,9 +32,9 @@ public class DBConnect
         return resultTable;
     }
 
-    public int ExecuteNonQuery(SqlCommand command)
+    public int ExecuteNonQuery(MySqlCommand command)
     {
-        using (SqlConnection conn = new SqlConnection(connectionString))
+        using (MySqlConnection conn = new MySqlConnection(connectionString))
         {
             command.Connection = conn;
             conn.Open();
@@ -43,9 +42,9 @@ public class DBConnect
         }
     }
 
-    public object ExecuteScalar(SqlCommand command)
+    public object ExecuteScalar(MySqlCommand command)
     {
-        using (SqlConnection conn = new SqlConnection(connectionString))
+        using (MySqlConnection conn = new MySqlConnection(connectionString))
         {
             command.Connection = conn;
             conn.Open();

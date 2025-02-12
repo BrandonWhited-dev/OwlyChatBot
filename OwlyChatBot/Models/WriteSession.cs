@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using MySql.Data.MySqlClient;
+using System;
 using System.Data;
 
 namespace OwlyChatBot.Models
@@ -8,18 +9,19 @@ namespace OwlyChatBot.Models
         public static bool CreateNew(Session session)
         {
             DBConnect dbConnect = new DBConnect();
-            SqlCommand sqlCommand = new SqlCommand();
+            MySqlCommand sqlCommand = new MySqlCommand();
             sqlCommand.CommandType = CommandType.StoredProcedure;
             sqlCommand.CommandText = "P4_CreateNewContingency";
 
-            SqlParameter parameterStartTime = new SqlParameter("@StartTime", SqlDbType.DateTime);
+            MySqlParameter parameterStartTime = new MySqlParameter("@StartTime", MySqlDbType.DateTime);
             parameterStartTime.Value = session.StartTime;
             parameterStartTime.Direction = ParameterDirection.Input;
 
-            SqlParameter parameterEndTime = new SqlParameter("@EndTime", SqlDbType.DateTime);
+            MySqlParameter parameterEndTime = new MySqlParameter("@EndTime", MySqlDbType.DateTime);
             parameterEndTime.Value = session.EndTime;
             parameterEndTime.Direction = ParameterDirection.Input;
-
+            sqlCommand.Parameters.Add(parameterStartTime);
+            sqlCommand.Parameters.Add(parameterEndTime);
             if (dbConnect.ExecuteNonQuery(sqlCommand) > -1)
             {
                 return true;
