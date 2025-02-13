@@ -36,8 +36,57 @@ public class DBConnect
     {
         using (MySqlConnection conn = new MySqlConnection(connectionString))
         {
-            command.Connection = conn;
-            conn.Open();
+            
+                command.Connection = conn;
+                Console.WriteLine("--- Pre-Open Expected: Closed -> " + conn.State);
+
+                try
+                {
+                    conn.Open();
+                    Console.WriteLine("--- Post-Open Expected: Open -> " + conn.State);
+                }
+                catch (MySqlException ex)
+                {
+                    Console.WriteLine("❌ MySQL Exception: " + ex.Message);
+                    return -1; // Return immediately if connection fails
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("❌ General Exception: " + ex.Message);
+                    return -1; // Return immediately if any other error occurs
+                }
+
+                // Only execute the command if the connection is open
+                if (conn.State == ConnectionState.Open)
+                {
+                    try
+                    {
+                        return command.ExecuteNonQuery();
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("❌ Query Execution Error: " + ex.Message);
+                        return -1;
+                    }
+                }
+            
+                return -1; // Fallback return value
+                command.Connection = conn;
+            Console.WriteLine("---pre open Expeted: Closed ->" + conn.State);
+            //conn.Open();
+            try
+            {
+                conn.Open();
+            }
+            catch (MySqlException ex)
+            {
+                Console.WriteLine("MySQL Exception: " + ex.Message);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("General Exception: " + ex.Message);
+            }
+            Console.WriteLine("---post open Expected ->: Open" + conn.State);
             return command.ExecuteNonQuery();
         }
     }
