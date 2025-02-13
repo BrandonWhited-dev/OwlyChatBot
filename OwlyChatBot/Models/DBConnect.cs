@@ -2,62 +2,63 @@
 using MySql.Data.MySqlClient;
 using System.Data;
 using System.IO;
-
-public class DBConnect
+namespace OwlyChatBot.Models
 {
-    
-    private readonly string connectionString;
+    public class DBConnect
+    {
 
-    public DBConnect()
-    {
-        var configuration = new ConfigurationManager();
-        configuration.SetBasePath(Directory.GetCurrentDirectory()); 
-        configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
-        connectionString = configuration.GetConnectionString("DefaultConnection");
-        Console.WriteLine("---"+connectionString);
-    }
-   
-    public DataTable ExecuteQuery(MySqlCommand command)
-    {
-        DataTable resultTable = new DataTable();
-        using (MySqlConnection conn = new MySqlConnection(connectionString))
+        private readonly string connectionString;
+
+        public DBConnect()
         {
-            command.Connection = conn;
-            conn.Open();
-            using (MySqlDataReader reader = command.ExecuteReader())
+            var configuration = new ConfigurationManager();
+            configuration.SetBasePath(Directory.GetCurrentDirectory());
+            configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+            connectionString = configuration.GetConnectionString("DefaultConnection");
+            Console.WriteLine("---" + connectionString);
+        }
+
+        public DataTable ExecuteQuery(MySqlCommand command)
+        {
+            DataTable resultTable = new DataTable();
+            using (MySqlConnection conn = new MySqlConnection(connectionString))
             {
-                resultTable.Load(reader);
+                command.Connection = conn;
+                conn.Open();
+                using (MySqlDataReader reader = command.ExecuteReader())
+                {
+                    resultTable.Load(reader);
+                }
+            }
+            return resultTable;
+        }
+
+        public int ExecuteNonQuery(MySqlCommand command)
+        {
+            using (MySqlConnection conn = new MySqlConnection(connectionString))
+            {
+                command.Connection = conn;
+                Console.WriteLine("---pre open Expeted: Closed" + conn.State);
+                conn.Open();
+                Console.WriteLine("---post open Expected: Open" + conn.State);
+                return command.ExecuteNonQuery();
             }
         }
-        return resultTable;
-    }
 
-    public int ExecuteNonQuery(MySqlCommand command)
-    {
-        using (MySqlConnection conn = new MySqlConnection(connectionString))
+        public object ExecuteScalar(MySqlCommand command)
         {
-            command.Connection = conn;
-            Console.WriteLine("---pre open Expeted: Closed" + conn.State);
-            conn.Open();
-            Console.WriteLine("---post open Expected: Open" + conn.State);
-            return command.ExecuteNonQuery();
+            using (MySqlConnection conn = new MySqlConnection(connectionString))
+            {
+                command.Connection = conn;
+                conn.Open();
+                return command.ExecuteScalar();
+            }
         }
-    }
 
-    public object ExecuteScalar(MySqlCommand command)
-    {
-        using (MySqlConnection conn = new MySqlConnection(connectionString))
+        public MySqlConnection GetConnection()
         {
-            command.Connection = conn;
-            conn.Open();
-            return command.ExecuteScalar();
+            return new MySqlConnection(connectionString);
         }
-    }
-
-    public MySqlConnection GetConnection()
-    {
-        return new MySqlConnection(connectionString);
     }
 }
-
 
