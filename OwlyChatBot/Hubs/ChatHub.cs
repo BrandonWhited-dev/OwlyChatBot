@@ -33,7 +33,10 @@ public class ChatHub : Hub
         // Initialize chat log for the user if it doesn't exist
         if (!userChatHistory.ContainsKey(connectionId))
         {
-            userChatHistory[connectionId] = new ChatLog();
+            ChatLog newChatLog = new ChatLog();
+            // TODO: Read resources from ResourceAPI
+
+            userChatHistory[connectionId] = newChatLog;
         }
 
         ChatLog chatLog = userChatHistory[connectionId];

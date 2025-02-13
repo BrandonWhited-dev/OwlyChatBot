@@ -17,7 +17,7 @@ namespace OwlyResourceAPI.Controllers
             testList.addResource(new Resource(null, "name", "link"));
             return testList;
         }
-        [HttpGet("GetTempleResources")]
+        [HttpGet("GetResources")]
         public ListOfResources GetResources()
         {
             // TODO: Call Stored Procedure GetResources

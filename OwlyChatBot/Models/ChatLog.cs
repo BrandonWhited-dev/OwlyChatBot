@@ -41,7 +41,6 @@ namespace OwlyChatBot.Models
     "If the user expresses distress, offer support and provide mental health resources. Otherwise, be uplifting, encouraging, " +
     "and positive. You are a supportive companion, not a therapist.";
 
-        //  TODO: add reourses to prompt
         /// <summary>
         /// Default constructor for ChatLog.
         /// Initializes the conversation with a system message setting the bot's identity.
@@ -53,6 +52,7 @@ namespace OwlyChatBot.Models
             // Start session
             currentSession = new Session();
         }
+        //  TODO: add reourses to prompt and a new constructor
 
         /// <summary>
         /// Adds a message to the chat log.
