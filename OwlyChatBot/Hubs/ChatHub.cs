@@ -131,15 +131,10 @@ public class ChatHub : Hub
     {
         // Retrieve the unique connection ID of the disconnected client
         string connectionId = Context.ConnectionId;
-
         // Gets chat log
         ChatLog chatLog = userChatHistory[connectionId];
         // End session
         chatLog.CurrentSession.End();
-        // Send session data to DB for start and end time
-        Console.WriteLine("Write Session to DB:" + WriteSession.CreateNew(chatLog.CurrentSession));
-
-        // TODO: send chat log to OwlyStringReaderAPI
 
         // display chatlog to console
         Console.WriteLine($"Client with connection ID {connectionId} has disconnected.");
@@ -149,6 +144,13 @@ public class ChatHub : Hub
         {
             Console.WriteLine(message.Content);
         }
+
+        // TODO: send chat log to OwlyStringReaderAPI
+
+        // Send session data to DB for start and end time
+        Console.WriteLine("Write Session to DB...");
+        WriteSession.CreateNew(chatLog.CurrentSession);
+
         Console.ReadLine();
 
         // I am overriding the method, but I still one the proper cleanup to happen on disconnect from base.

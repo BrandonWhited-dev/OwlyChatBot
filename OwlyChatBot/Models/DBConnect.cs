@@ -15,7 +15,7 @@ namespace OwlyChatBot.Models
             configuration.SetBasePath(Directory.GetCurrentDirectory());
             configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
             connectionString = configuration.GetConnectionString("DefaultConnection");
-            Console.WriteLine("---" + connectionString);
+            Console.WriteLine("DB Connection: " + connectionString);
         }
 
         public DataTable ExecuteQuery(MySqlCommand command)
@@ -35,13 +35,22 @@ namespace OwlyChatBot.Models
 
         public int ExecuteNonQuery(MySqlCommand command)
         {
-            using (MySqlConnection conn = new MySqlConnection(connectionString))
+            Console.WriteLine("ExecuteNonQuery: ");
+            try
             {
-                command.Connection = conn;
-                Console.WriteLine("---pre open Expeted: Closed" + conn.State);
-                conn.Open();
-                Console.WriteLine("---post open Expected: Open" + conn.State);
-                return command.ExecuteNonQuery();
+                using (MySqlConnection conn = new MySqlConnection(connectionString))
+                {
+                    command.Connection = conn;
+                    Console.WriteLine("---pre open Expeted: Closed ==>" + conn.State);
+                    conn.Open();
+                    Console.WriteLine("---post open Expected: Open ==>" + conn.State);
+                    return command.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return -1;
             }
         }
 
