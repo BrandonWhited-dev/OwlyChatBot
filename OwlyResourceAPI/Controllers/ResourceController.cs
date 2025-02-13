@@ -6,12 +6,11 @@ namespace OwlyResourceAPI.Controllers
     [Route("[controller]")]
     public class ResourceController : Controller
     {
-        [HttpGet("GetTempleResourcesLimited")]
+        [HttpGet("GetResourcesLimited")]
         public ListOfResources GetResourcesLimited()
         {
-            //call db 
-            //return ListOfResources
-            //Test
+            // TODO: Call Stored Procedure GetResourcesLimited
+            // testList
             ListOfResources testList = new ListOfResources();
             testList.addResource(new Resource(null, "name", "link"));
             testList.addResource(new Resource(null, "name", "link"));
@@ -21,9 +20,8 @@ namespace OwlyResourceAPI.Controllers
         [HttpGet("GetTempleResources")]
         public ListOfResources GetResources()
         {
-            //call db 
-            //return ListOfResources
-            //Test
+            // TODO: Call Stored Procedure GetResources
+            // testList
             ListOfResources testList = new ListOfResources();
             testList.addResource(new Resource(null, "name", "link", "description"));
             testList.addResource(new Resource(null, "name", "link", "description"));
