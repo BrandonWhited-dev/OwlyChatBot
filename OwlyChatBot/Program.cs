@@ -4,7 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient();
 builder.Services.AddSignalR();
-
+builder.Services.AddSingleton<OwlyChatBot.Models.DBConnect>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
