@@ -11,7 +11,7 @@ namespace OwlyChatBot.Models
             DBConnect dbConnect = new DBConnect();
             MySqlCommand sqlCommand = new MySqlCommand();
             sqlCommand.CommandType = CommandType.StoredProcedure;
-            sqlCommand.CommandText = "P4_CreateNewContingency";
+            sqlCommand.CommandText = "CreateNewSession";
 
             MySqlParameter parameterStartTime = new MySqlParameter("@StartTime", MySqlDbType.DateTime);
             parameterStartTime.Value = session.StartTime;
