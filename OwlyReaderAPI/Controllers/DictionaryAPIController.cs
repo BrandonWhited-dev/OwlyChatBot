@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace OwlyReaderAPI.Controllers
 {
@@ -14,6 +15,9 @@ namespace OwlyReaderAPI.Controllers
             _httpClient = httpClient;
         }
 
+
+        // Text analyzer
+        // This will be how we analyze the text input a user provides the system, and then determine what we send to the API.
         [HttpGet(Name = "analyze")]
         public async Task<IActionResult> AnalyzeText([FromBody] WordRequest request)
         {
@@ -36,7 +40,7 @@ namespace OwlyReaderAPI.Controllers
                     {
                         if (IsRelevantPartOfSpeech(meaning.PartOfSpeech))
                         {
-                            wordDef.PartOfSpeech.Add(meaning.Word);
+                            wordDef.PartsOfSpeech.Add(meaning.PartOfSpeech);
                         }
                     }
                 }
@@ -47,10 +51,41 @@ namespace OwlyReaderAPI.Controllers
 
             return Ok(response);
         }
+        // Physically grab the word and send it to the API, wait for its response,
+        // and allow for the other methods to utilize the definition returned
 
         private async Task<DictionaryAPIResponse> GetWordInfoAsync(string word)
         {
+            var response = await _httpClient.GetAsync($"{ BaseUrl }{ word }");
 
+            if (response.IsSuccessStatusCode)
+            {
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonSerializer.Deserialize<List<DictionaryAPIResponse>>(jsonResponse);
+                return apiResponse?.FirstOrDefault();
+            }
+
+            return null;
+        }
+
+        // Identify parts of speech based on the criteria we are looking for. Ignore "the" "a", etc. 
+        // This flag should help us narrow down what words we store for later.
+        private bool IsRelevantPartOfSpeech(string partOfSpeech)
+        {
+            var relevantParts = new HashSet<string> { "verb", "adjective", "noun", "adverb" };
+            return relevantParts.Contains(partOfSpeech.ToLower());
+        }
+
+        // Constructor for API response
+        public class DictionaryAPIResponse
+        {
+            public string Word { get; set; }
+            public List<Meaning> Meanings { get; set; }
+        }
+        // constructor for meaning 
+        public class Meaning
+        {
+            public string PartOfSpeech { get; set; }
         }
 
     }
