@@ -1,7 +1,6 @@
 @OwlyReaderAPI_HostAddress = http://localhost:5194
 
-GET {{OwlyReaderAPI_HostAddress}}/DictionaryAPI/analyze
-Content-Type: application/json
+GET {{OwlyReaderAPI_HostAddress}}/DictionaryAPI/analyze?inputText=This%20is%20a%20test.%20Run.%20Ran.%20Move.%20Happy.
 Accept: application/json
 {
   "input text" = "This is a test. Run. Ran. Move. Happy."

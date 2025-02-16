@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace OwlyReaderAPI.Controllers
 {
@@ -8,7 +9,7 @@ namespace OwlyReaderAPI.Controllers
     public class DictionaryAPIController : ControllerBase
     {
         private readonly HttpClient _httpClient;
-        private const string BaseUrl = "https://api.dictionary.dev/api/v2/entries/en/";
+        private const string BaseUrl = "https://api.dictionaryapi.dev/api/v2/entries/en/";
 
         public DictionaryAPIController(HttpClient httpClient)
         {
@@ -19,30 +20,37 @@ namespace OwlyReaderAPI.Controllers
         // Text analyzer
         // This will be how we analyze the text input a user provides the system, and then determine what we send to the API.
         [HttpGet(Name = "analyze")]
-        public async Task<IActionResult> AnalyzeText([FromBody] WordRequest request)
+        public async Task<IActionResult> AnalyzeText([FromQuery] string inputText)
         {
-            if (string.IsNullOrWhiteSpace(request.InputText))
+            if (string.IsNullOrWhiteSpace(inputText))
             {
                 return BadRequest("Input text is required for POS Tagging to occur.");
             }
 
-            var response = new WordResponse { OriginalText = request.InputText };
-            var words = request.InputText.Split(new[] { ' ', ',', '.', '?', '!', '/' }, StringSplitOptions.RemoveEmptyEntries);
+            var response = new WordResponse { OriginalText = inputText };
+            var words = inputText.Split(new[] { ' ', ',', '.', '?', '!', '/' }, StringSplitOptions.RemoveEmptyEntries);
 
-            foreach (var word in words) 
+            foreach (var word in words)
             {
-                var apiResult = await GetWordInfoAsync(word.ToLower()); 
-                var wordDef = new WordDefinition {  Word = word };
+                var apiResult = await GetWordInfoAsync(word.ToLower());
+                var wordDef = new WordDefinition { Word = word };
 
-                if (apiResult != null)
-                { 
+                if (apiResult?.Meanings != null)
+                {
+                    var uniquePartsOfSpeech = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var meaning in apiResult.Meanings)
                     {
+                        Console.WriteLine($"[DEBUG] Found Part of Speech: {meaning.PartOfSpeech} for {word}");
                         if (IsRelevantPartOfSpeech(meaning.PartOfSpeech))
                         {
-                            wordDef.PartsOfSpeech.Add(meaning.PartOfSpeech);
+                            uniquePartsOfSpeech.Add(meaning.PartOfSpeech);
                         }
                     }
+                    wordDef.PartsOfSpeech.AddRange(uniquePartsOfSpeech);
+                }
+                else
+                {
+                    Console.WriteLine($"No meanings returned for word: {word}");
                 }
 
                 response.WordDefinitions.Add(wordDef);
@@ -54,17 +62,23 @@ namespace OwlyReaderAPI.Controllers
         // Physically grab the word and send it to the API, wait for its response,
         // and allow for the other methods to utilize the definition returned
 
-        private async Task<DictionaryAPIResponse> GetWordInfoAsync(string word)
+        private async Task<DictionaryAPIResponse?> GetWordInfoAsync(string word)
         {
-            var response = await _httpClient.GetAsync($"{ BaseUrl }{ word }");
-
-            if (response.IsSuccessStatusCode)
+            try
             {
-                var jsonResponse = await response.Content.ReadAsStringAsync();
-                var apiResponse = JsonSerializer.Deserialize<List<DictionaryAPIResponse>>(jsonResponse);
-                return apiResponse?.FirstOrDefault();
-            }
+                var response = await _httpClient.GetAsync($"{BaseUrl}{word}");
+                if (response.IsSuccessStatusCode)
+                {
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine($"API response for '{word}': {jsonResponse}");
+                    return JsonSerializer.Deserialize<List<DictionaryAPIResponse>>(jsonResponse)?.FirstOrDefault();
 
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Error contacting Dictionary API: {ex.Message}");
+            }
             return null;
         }
 
@@ -72,21 +86,37 @@ namespace OwlyReaderAPI.Controllers
         // This flag should help us narrow down what words we store for later.
         private bool IsRelevantPartOfSpeech(string partOfSpeech)
         {
-            var relevantParts = new HashSet<string> { "verb", "adjective", "noun", "adverb" };
-            return relevantParts.Contains(partOfSpeech.ToLower());
+            var relevantParts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "verb", "adjective", "noun", "adverb" };
+            return relevantParts.Contains(partOfSpeech);
         }
 
         // Constructor for API response
         public class DictionaryAPIResponse
         {
+            [JsonPropertyName("Word")]
             public string Word { get; set; }
-            public List<Meaning> Meanings { get; set; }
+            [JsonPropertyName("meanings")]
+            public List<Meaning> Meanings { get; set; } = new();
         }
         // constructor for meaning 
         public class Meaning
         {
+            [JsonPropertyName("partOfSpeech")]
             public string PartOfSpeech { get; set; }
+
+            [JsonPropertyName("definitions")]
+            public List<Definition> Definitions { get; set; } = new();
         }
 
+        public class Definition
+        {
+            [JsonPropertyName("definition")]
+            public string DefinitionText { get; set; }
+
+            [JsonPropertyName("example")]
+            public string Example { get; set; }
+
+        }
     }
 }
