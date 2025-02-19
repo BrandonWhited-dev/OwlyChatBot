@@ -33,13 +33,16 @@ public class ChatHub : Hub
         // Initialize chat log for the user if it doesn't exist
         if (!userChatHistory.ContainsKey(connectionId))
         {
-            userChatHistory[connectionId] = new ChatLog();
+            var resources = GetListOfResources().Result;
+            ChatLog newChatLog = new ChatLog(resources.ToString());
+
+            userChatHistory[connectionId] = newChatLog;
         }
 
         ChatLog chatLog = userChatHistory[connectionId];
 
         // Send an empty user message to trigger an automatic bot response
-        chatLog.AddMessage(new Message(Roles.user, "")); 
+        chatLog.AddMessage(new Message(Roles.user, ""));
 
         // Get ChatGPT response based on just the system message
         string chatGptResponse = await GetChatGptResponse(chatLog);
@@ -51,6 +54,15 @@ public class ChatHub : Hub
         await Clients.Caller.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
 
         await base.OnConnectedAsync();
+    }
+    
+    public async Task<ListOfResources> GetListOfResources(){
+      // TODO: update to the published string or put in app settings
+      var response = await _httpClient.GetAsync("https://localhost:7177/Resource/GetResources");
+      response.EnsureSuccessStatusCode();
+
+      var json = await response.Content.ReadAsStringAsync();
+      return JsonSerializer.Deserialize<ListOfResources>(json);
     }
 
     /// <summary>
@@ -82,6 +94,9 @@ public class ChatHub : Hub
 
         // Prepare the conversation for ChatGPT API (sending both user and bot messages)
         string chatGptResponse = await GetChatGptResponse(conversationHistory);
+
+        // Add response to chat history
+        userChatHistory[Context.ConnectionId].AddMessage(new Message(Roles.assistant, chatGptResponse));
 
         // Send ChatGPT response back to all clients (or use Clients.Caller for private messages)
         await Clients.All.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
@@ -128,18 +143,26 @@ public class ChatHub : Hub
     {
         // Retrieve the unique connection ID of the disconnected client
         string connectionId = Context.ConnectionId;
-
-        // TODO set end of session 
-        // TODO send session data to database
-        // TODO send chat log to OwlyStringReaderAPI
+        // Gets chat log
+        ChatLog chatLog = userChatHistory[connectionId];
+        // End session
+        chatLog.CurrentSession.End();
 
         // display chatlog to console
         Console.WriteLine($"Client with connection ID {connectionId} has disconnected.");
-        ChatLog chatLog = userChatHistory[connectionId];
+        Console.WriteLine(chatLog.CurrentSession.StartTime.ToString());
+        Console.WriteLine(chatLog.CurrentSession.EndTime.ToString());
         foreach (var message in chatLog.Messages)
         {
             Console.WriteLine(message.Content);
         }
+
+        // TODO: send chat log to OwlyStringReaderAPI
+
+        // Send session data to DB for start and end time
+        Console.WriteLine("Write Session to DB...");
+        WriteSession.CreateNew(chatLog.CurrentSession);
+
         Console.ReadLine();
 
         // I am overriding the method, but I still one the proper cleanup to happen on disconnect from base.

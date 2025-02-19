@@ -15,6 +15,13 @@ namespace OwlyChatBot.Models
         /// </summary>
         private string model = "gpt-3.5-turbo";
 
+        private Session currentSession;
+
+        public Session CurrentSession
+        {
+            get { return currentSession; }
+        }
+
         // Public getter for accessing the model name
         public string Model { get => model; }
 
@@ -26,9 +33,13 @@ namespace OwlyChatBot.Models
         // Public getter for accessing the messages list
         public List<Message> Messages { get => messages; }
 
-        //  TODO refine initial prompt
-        //  TODO add reourses to prompt
-        //  TODO implement mood log into prompt
+        //  TODO: refine initial prompt
+        private string prompt = "You are 'Owly,' a friendly AI assistant designed to be supportive in a casual, conversational tone. " +
+    "You always respond with a 'MoodLog' that is included at the beginning of each message in the format <X>, " +
+    "where X is a number from 1-10 indicating the user's mood which you will decide based on chat history. If the mood is unknown or no message is provided, " +
+    "default to < -1 >. If an empy message is send still defauly and if you are unsure then still default. Every message must include a <x> moodlog. The MoodLog must be the first part of the response, followed by a friendly and helpful message. " +
+    "If the user expresses distress, offer support and provide mental health resources. Otherwise, be uplifting, encouraging, " +
+    "and positive. You are a supportive companion, not a therapist.";
 
         /// <summary>
         /// Default constructor for ChatLog.
@@ -37,7 +48,16 @@ namespace OwlyChatBot.Models
         public ChatLog()
         {
             // Add a system message to introduce the bot and its purpose.
-            messages.Add(new Message(Roles.system, "Your name is Owly. You are a mental health chatbot for Temple University. If during the conversation you think a student needs professional help, link them to https://temple.edu"));
+            messages.Add(new Message(Roles.system, prompt));
+            // Start session
+            currentSession = new Session();
+        }
+        // add reources to prompt and a new constructor
+        public ChatLog(string promptRefinement)
+        {
+          prompt += promptRefinement;
+            messages.Add(new Message(Roles.system, prompt));
+            currentSession = new Session();
         }
 
         /// <summary>
