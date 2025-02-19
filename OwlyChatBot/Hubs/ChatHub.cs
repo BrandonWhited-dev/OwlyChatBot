@@ -57,6 +57,7 @@ public class ChatHub : Hub
     }
     
     public async Task<ListOfResources> GetListOfResources(){
+      // TODO: update to the published string or put in app settings
       var response = await _httpClient.GetAsync("https://localhost:7177/Resource/GetResources");
       response.EnsureSuccessStatusCode();
 
