@@ -41,18 +41,33 @@ namespace OwlyChatBot.Models
                 using (MySqlConnection conn = new MySqlConnection(connectionString))
                 {
                     command.Connection = conn;
-                    Console.WriteLine("---pre open Expeted: Closed ==>" + conn.State);
-                    conn.Open();
-                    Console.WriteLine("---post open Expected: Open ==>" + conn.State);
+                    Console.WriteLine("---pre open Expected: Closed ==> " + conn.State);
+
+                    conn.Open();  // <=== CRASHES HERE
+
+                    Console.WriteLine("---post open Expected: Open ==> " + conn.State);
                     return command.ExecuteNonQuery();
                 }
             }
-            catch (Exception ex)
+            catch (MySqlException ex)  // Catch MySQL errors
             {
-                Console.WriteLine(ex.Message);
+                Console.WriteLine($"❌ MySQL Error: {ex.Message} (Code: {ex.Number})");
+                Console.WriteLine($"📌 Stack Trace: {ex.StackTrace}");
                 return -1;
             }
+            catch (Exception ex)  // Catch general errors
+            {
+                Console.WriteLine($"❌ General Error: {ex.Message}");
+                Console.WriteLine($"📌 Stack Trace: {ex.StackTrace}");
+                return -1;
+            }
+            finally
+            {
+                Console.WriteLine("🔄 Finally block reached.");
+            }
         }
+
+
 
         public object ExecuteScalar(MySqlCommand command)
         {
