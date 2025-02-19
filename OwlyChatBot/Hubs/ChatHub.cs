@@ -33,8 +33,9 @@ public class ChatHub : Hub
         // Initialize chat log for the user if it doesn't exist
         if (!userChatHistory.ContainsKey(connectionId))
         {
-            ChatLog newChatLog = new ChatLog();
             // TODO: Read resources from ResourceAPI
+            var resources = GetListOfResources().Result;
+            ChatLog newChatLog = new ChatLog(resources.ToString());
 
             userChatHistory[connectionId] = newChatLog;
         }
@@ -54,6 +55,14 @@ public class ChatHub : Hub
         await Clients.Caller.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
 
         await base.OnConnectedAsync();
+    }
+    
+    public async Task<ListOfResources> GetListOfResources(){
+      var response = await _httpClient.GetAsync("https://localhost:7177/Resource/GetResources");
+      response.EnsureSuccessStatusCode();
+
+      var json = await response.Content.ReadAsStringAsync();
+      return JsonSerializer.Deserialize<ListOfResources>(json);
     }
 
     /// <summary>
