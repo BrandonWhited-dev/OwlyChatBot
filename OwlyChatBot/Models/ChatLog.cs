@@ -52,7 +52,13 @@ namespace OwlyChatBot.Models
             // Start session
             currentSession = new Session();
         }
-        //  TODO: add reourses to prompt and a new constructor
+        // add reources to prompt and a new constructor
+        public ChatLog(string promptRefinement)
+        {
+          prompt += promptRefinement;
+            messages.Add(new Message(Roles.system, prompt));
+            currentSession = new Session();
+        }
 
         /// <summary>
         /// Adds a message to the chat log.
