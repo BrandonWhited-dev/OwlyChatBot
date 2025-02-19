@@ -1,26 +1,34 @@
-﻿namespace OwlyResourceAPI
+﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
+
+namespace OwlyResourceAPI
 {
     public class ListOfResources
     {
-        private List<Resource> resources;
+        [JsonPropertyName("resources")]
+        public List<Resource> Resources { get; set; } = new List<Resource>();
 
-        public List<Resource> Resources
-        {
-            get { return resources; }
-        }
+        public ListOfResources() { }
 
         public ListOfResources(List<Resource> resources)
         {
-            this.resources = resources;
-        }
-        public ListOfResources()
-        {
-            this.resources = new List<Resource>();
+            Resources = resources;
         }
 
-        public void addResource(Resource resource)
+        public void AddResource(Resource resource)
         {
-            resources.Add(resource);
+            Resources.Add(resource);
+        }
+
+        public override string ToString()
+        {
+            string resourcesString = "\nThese are the resources that you can pull from at Temple University. They are organized as [name, description, link]:\n";
+            foreach (Resource r in Resources)
+            {
+                resourcesString += $"[{r.Name}, {r.Description}, {r.Link}]\n";
+            }
+            return resourcesString;
         }
     }
 }
+
