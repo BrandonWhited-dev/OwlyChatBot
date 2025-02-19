@@ -34,8 +34,15 @@ public class ChatHub : Hub
         if (!userChatHistory.ContainsKey(connectionId))
         {
             var resources = GetListOfResources().Result;
-            ChatLog newChatLog = new ChatLog(resources.ToString());
-
+            ChatLog newChatLog;
+            if (resources != null)
+            {
+                newChatLog = new ChatLog(resources.ToString());
+            } else
+            {
+                newChatLog = new ChatLog();
+            }
+            
             userChatHistory[connectionId] = newChatLog;
         }
 
@@ -57,12 +64,19 @@ public class ChatHub : Hub
     }
     
     public async Task<ListOfResources> GetListOfResources(){
-      // TODO: update to the published string or put in app settings
-      var response = await _httpClient.GetAsync("https://localhost:7177/Resource/GetResources");
-      response.EnsureSuccessStatusCode();
+        // TODO: update to the published string or put in app settings
+        try
+        {
+            var response = await _httpClient.GetAsync("https://localhost:717/Resource/GetResources");
+            response.EnsureSuccessStatusCode();
 
-      var json = await response.Content.ReadAsStringAsync();
-      return JsonSerializer.Deserialize<ListOfResources>(json);
+            var json = await response.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<ListOfResources>(json);
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
     }
 
     /// <summary>
