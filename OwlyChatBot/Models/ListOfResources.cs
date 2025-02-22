@@ -22,7 +22,7 @@ namespace OwlyChatBot.Models
 
         public override string ToString()
         {
-            string resourcesString = "\nThese are the resources that you can pull from at Temple University. They are organized as [name, description, link]:\n";
+            string resourcesString = "\nThese are the resources that you can pull from at Temple University. You will use them if a student asks for resources or shows signs of needing said resources. You will only suggest the National Suicide Hotline if the conversation moves to suicidal ideation. They are organized as [name, description, link]:\n";
             foreach (Resource r in Resources)
             {
                 resourcesString += $"[{r.Name}, {r.Description}, {r.Link}]\n";
