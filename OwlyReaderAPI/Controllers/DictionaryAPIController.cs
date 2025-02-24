@@ -37,6 +37,8 @@ namespace OwlyReaderAPI.Controllers
         }
 
         // Take a look at the new concatinated string returned from the helper method and send it to the API
+
+        [HttpGet(Name = "analyze")]
         public async Task<IActionResult> AnalyzeText(string inputText)
         {
             var response = new WordResponse { OriginalText = inputText };
