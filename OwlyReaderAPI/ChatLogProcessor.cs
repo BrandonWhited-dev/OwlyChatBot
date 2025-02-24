@@ -9,7 +9,7 @@ using System.Text.Json;
     // - Grabs the content from the entire chatlog, concatinates it into one string, and passes that string to the Dictionary API controller
 public class ChatLogProcessor
     {
-        public static string ExtractUserMessage( string jsonPayload )
+        public static string ExtractUserMessages( string jsonPayload )
         {
             try
             {

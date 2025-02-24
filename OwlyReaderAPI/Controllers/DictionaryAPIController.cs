@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using OwlyReaderAPI;
 
 namespace OwlyReaderAPI.Controllers
 {
@@ -18,15 +19,26 @@ namespace OwlyReaderAPI.Controllers
 
 
         // Text analyzer
-        // This will be how we analyze the text input a user provides the system, and then determine what we send to the API.
-        [HttpGet(Name = "analyze")]
-        public async Task<IActionResult> AnalyzeText([FromQuery] string inputText)
+        // This will be the process by which we analyze a given JSON response, and target the content of said JSON object.
+        [HttpPost("analyze-json")]
+
+        // Using the new helper method, extract the user content from the JSON payload
+        public async Task<IActionResult> AnalyzeJson([FromBody] JsonElement jsonPayload)
         {
-            if (string.IsNullOrWhiteSpace(inputText))
+            string inputText = ChatLogProcessor.ExtractUserMessages(jsonPayload.GetRawText());
+
+            if (string.IsNullOrEmpty(inputText)) 
             {
-                return BadRequest("Input text is required for POS Tagging to occur.");
+                return BadRequest("No valid user messages found in JSON");
             }
 
+            return await AnalyzeText(inputText);
+
+        }
+
+        // Take a look at the new concatinated string returned from the helper method and send it to the API
+        public async Task<IActionResult> AnalyzeText(string inputText)
+        {
             var response = new WordResponse { OriginalText = inputText };
             var words = inputText.Split(new[] { ' ', ',', '.', '?', '!', '/' }, StringSplitOptions.RemoveEmptyEntries);
 
@@ -48,15 +60,8 @@ namespace OwlyReaderAPI.Controllers
                     }
                     wordDef.PartsOfSpeech.AddRange(uniquePartsOfSpeech);
                 }
-                else
-                {
-                    Console.WriteLine($"No meanings returned for word: {word}");
-                }
-
                 response.WordDefinitions.Add(wordDef);
-
             }
-
             return Ok(response);
         }
         // Physically grab the word and send it to the API, wait for its response,
