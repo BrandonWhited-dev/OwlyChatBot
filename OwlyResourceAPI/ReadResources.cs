@@ -13,15 +13,16 @@ namespace OwlyResourceAPI
             ListOfResources listOfResources = new ListOfResources();
             sqlCommand.CommandType = CommandType.StoredProcedure;
             sqlCommand.CommandText = "GetResources";
-            DataTable resourceData = databaseHandler.GetDataSet(sqlCommand).Tables[0];
+            DataTable resourceData = dbConnect.ExecuteQuery(sqlCommand);
 
-            foreach (DataRow row in resourceData.Rows){
-              listOfResources.AddResource(new Resource(
-                     null,
-                     (string)row["Name"],
-                     (string)row["Link"],
-                     (string)row["Description"]
-                    ));
+            foreach (DataRow row in resourceData.Rows)
+            {
+                listOfResources.AddResource(new Resource(
+                       null,
+                       (string)row["Name"],
+                       (string)row["Link"],
+                       (string)row["Description"]
+                      ));
             }
 
             return listOfResources;
@@ -33,16 +34,17 @@ namespace OwlyResourceAPI
             MySqlCommand sqlCommand = new MySqlCommand();
             ListOfResources listOfResources = new ListOfResources();
             sqlCommand.CommandType = CommandType.StoredProcedure;
-            sqlCommand.CommandText = "GetResources";
-            DataTable resourceData = databaseHandler.GetDataSet(sqlCommand).Tables[0];
+            sqlCommand.CommandText = "GetLimitedResources";
+            DataTable resourceData = dbConnect.ExecuteQuery(sqlCommand);
 
-            foreach (DataRow row in resourceData.Rows){
-              listOfResources.AddResource(new Resource(
-                     null,
-                     (string)row["Name"],
-                     (string)row["Link"],
-                     null
-                    ));
+            foreach (DataRow row in resourceData.Rows)
+            {
+                listOfResources.AddResource(new Resource(
+                       null,
+                       (string)row["Name"],
+                       (string)row["Link"],
+                       null
+                      ));
             }
 
             return listOfResources;
