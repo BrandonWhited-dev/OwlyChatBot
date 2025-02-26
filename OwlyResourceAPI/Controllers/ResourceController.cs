@@ -10,7 +10,7 @@ namespace OwlyResourceAPI.Controllers
         public ListOfResources GetResourcesLimited()
         {
             // TODO: Call Stored Procedure GetResourcesLimited
-            // testList
+            //return ReadResources.ReadLimited();
             ListOfResources testList = new ListOfResources(new List<Resource>
             {
                 new Resource(null, "Library", "https://library.temple.edu", "Main University Library"),
@@ -24,6 +24,7 @@ namespace OwlyResourceAPI.Controllers
         public ListOfResources GetResources()
         {
             // TODO: Call Stored Procedure GetResources
+            //return ReadResources.ReadAll();
             // testList
             ListOfResources testList = new ListOfResources(new List<Resource>
             {
