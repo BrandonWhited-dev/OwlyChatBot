@@ -1,0 +1,17 @@
+@OwlyReaderAPI_HostAddress = http://localhost:5194
+
+### Test JSON Message Processing
+POST {{OwlyReaderAPI_HostAddress}}/DictionaryAPI/analyze-json
+Content-Type: application/json
+Accept: application/json
+
+{
+  "model": "gpt-3.5-turbo",
+  "messages": [
+    { "role": "system", "content": "You are Owly, a mental health chatbot." },
+    { "role": "user", "content": "This is a test message." },
+    { "role": "assistant", "content": "How can I help?" },
+    { "role": "user", "content": "Let's analyze this sentence." }
+  ]
+}
+
