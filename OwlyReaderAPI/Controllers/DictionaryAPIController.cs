@@ -31,6 +31,7 @@ namespace OwlyReaderAPI.Controllers
             {
                 return BadRequest("No valid user messages found in JSON");
             }
+            Console.WriteLine("input on AnalyzeJson: " + inputText);
 
             return await AnalyzeText(inputText);
 
