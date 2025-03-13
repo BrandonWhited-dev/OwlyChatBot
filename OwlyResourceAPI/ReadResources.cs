@@ -13,19 +13,23 @@ namespace OwlyResourceAPI
             ListOfResources listOfResources = new ListOfResources();
             sqlCommand.CommandType = CommandType.StoredProcedure;
             sqlCommand.CommandText = "GetResources";
-            DataTable resourceData = dbConnect.ExecuteQuery(sqlCommand);
+            try {
+              DataTable resourceData = dbConnect.ExecuteQuery(sqlCommand);
 
-            foreach (DataRow row in resourceData.Rows)
-            {
-                listOfResources.AddResource(new Resource(
-                       null,
-                       (string)row["Name"],
-                       (string)row["Link"],
-                       (string)row["Description"]
-                      ));
+              foreach (DataRow row in resourceData.Rows)
+              {
+                  listOfResources.AddResource(new Resource(
+                        null,
+                        (string)row["Name"],
+                        (string)row["Link"],
+                        (string)row["Description"]
+                        ));
+              }
+              return listOfResources;
+            } catch (Exception e){
+              Console.WriteLine("Error: ListOfResources-ReadAll: " + e);
+              return null;
             }
-
-            return listOfResources;
         }
 
         public static ListOfResources ReadLimited()
@@ -35,19 +39,22 @@ namespace OwlyResourceAPI
             ListOfResources listOfResources = new ListOfResources();
             sqlCommand.CommandType = CommandType.StoredProcedure;
             sqlCommand.CommandText = "GetLimitedResources";
-            DataTable resourceData = dbConnect.ExecuteQuery(sqlCommand);
-
-            foreach (DataRow row in resourceData.Rows)
-            {
-                listOfResources.AddResource(new Resource(
-                       null,
-                       (string)row["Name"],
-                       (string)row["Link"],
-                       null
-                      ));
+            try{
+              DataTable resourceData = dbConnect.ExecuteQuery(sqlCommand);
+              foreach (DataRow row in resourceData.Rows)
+              {
+                  listOfResources.AddResource(new Resource(
+                        null,
+                        (string)row["Name"],
+                        (string)row["Link"],
+                        null
+                        ));
+              }
+              return listOfResources;
+            } catch (Exception e){
+              Console.WriteLine("Error: ListOfResources-ReadLimited: " + e);
+              return null;
             }
-
-            return listOfResources;
         }
     }
 }
