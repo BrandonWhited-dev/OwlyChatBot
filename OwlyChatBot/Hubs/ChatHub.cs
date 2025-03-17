@@ -67,7 +67,7 @@ public class ChatHub : Hub
         // TODO: update to the published string or put in app settings
         try
         {
-            var response = await _httpClient.GetAsync("https://localhost:717/Resource/GetResources");
+            var response = await _httpClient.GetAsync("https://localhost:7177/Resource/GetResources");
             response.EnsureSuccessStatusCode();
 
             var json = await response.Content.ReadAsStringAsync();
