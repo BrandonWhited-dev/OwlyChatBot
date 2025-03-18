@@ -402,3 +402,4 @@ FodyWeavers.xsd
 #Ignore AppData.json
 OwlyChatBot/appsettings.json
 
+OwlyReaderAPI/appsettings.json
