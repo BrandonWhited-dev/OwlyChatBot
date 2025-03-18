@@ -38,11 +38,11 @@ public class ChatHub : Hub
             if (resources != null)
             {
                 newChatLog = new ChatLog(resources.ToString());
-            } else
+            }
+            else
             {
                 newChatLog = new ChatLog();
             }
-            
             userChatHistory[connectionId] = newChatLog;
         }
 
@@ -62,8 +62,8 @@ public class ChatHub : Hub
 
         await base.OnConnectedAsync();
     }
-    
-    public async Task<ListOfResources> GetListOfResources(){
+    public async Task<ListOfResources> GetListOfResources()
+    {
         // TODO: update to the published string or put in app settings
         try
         {
@@ -134,6 +134,9 @@ public class ChatHub : Hub
         // Send the request to OpenAI API
         var response = await _httpClient.PostAsync("https://api.openai.com/v1/chat/completions", content);
 
+        // TODO: Erase This Post Testing
+        _httpClient.PostAsync("https://localhost:7021/DictionaryAPI/analyze-json", content);
+
         if (!response.IsSuccessStatusCode)
         {
             // Log the error details for debugging purposes (optional)
@@ -172,6 +175,10 @@ public class ChatHub : Hub
         }
 
         // TODO: send chat log to OwlyStringReaderAPI
+        var requestJson = chatLog.SerializeForChatGPT();
+        var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
+        var response = await _httpClient.PostAsync("https://localhost:7021/DictionaryAPI/analyze-json", content);
+        Console.WriteLine(response);
 
         // Send session data to DB for start and end time
         Console.WriteLine("Write Session to DB...");
