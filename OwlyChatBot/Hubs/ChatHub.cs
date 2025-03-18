@@ -177,7 +177,8 @@ public class ChatHub : Hub
         // TODO: send chat log to OwlyStringReaderAPI
         var requestJson = chatLog.SerializeForChatGPT();
         var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
-        _httpClient.PostAsync("https://localhost:7021/DictionaryAPI/analyze-json", content);
+        var response = await _httpClient.PostAsync("https://localhost:7021/DictionaryAPI/analyze-json", content);
+        Console.WriteLine(response);
 
         // Send session data to DB for start and end time
         Console.WriteLine("Write Session to DB...");
