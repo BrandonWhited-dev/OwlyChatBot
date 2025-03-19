@@ -8,6 +8,8 @@ public class ChatHub : Hub
     private readonly HttpClient _httpClient;
     // Ask for an API key to put in your app settings
     private readonly string _openAiApiKey;
+    private readonly string _owlyResourceAPILink;
+    private readonly string _owlyReaderAPILink;
 
     // Dictionary to store message history per connection (or user)
     private static Dictionary<string, ChatLog> userChatHistory = new Dictionary<string, ChatLog>();
@@ -20,6 +22,8 @@ public class ChatHub : Hub
     {
         _httpClient = httpClient;
         _openAiApiKey = configuration["OpenAI:ApiKey"]; // Retrieve API key securely from appsettings.json or environment variables
+        _owlyResourceAPILink = configuration["OwlyResourceAPI:ApiLink"]; // Retrieve Resource API link securely from appsettings.json or environment variables
+        _owlyReaderAPILink = configuration["OwlyReaderAPI:ApiLink"]; // Retrieve Reader API link securely from appsettings.json or environment variables
     }
 
     /// <summary>
@@ -64,10 +68,9 @@ public class ChatHub : Hub
     }
     public async Task<ListOfResources> GetListOfResources()
     {
-        // TODO: update to the published string or put in app settings
         try
         {
-            var response = await _httpClient.GetAsync("https://localhost:7177/Resource/GetResources");
+            var response = await _httpClient.GetAsync(_owlyResourceAPILink);
             response.EnsureSuccessStatusCode();
 
             var json = await response.Content.ReadAsStringAsync();
@@ -134,9 +137,6 @@ public class ChatHub : Hub
         // Send the request to OpenAI API
         var response = await _httpClient.PostAsync("https://api.openai.com/v1/chat/completions", content);
 
-        // TODO: Erase This Post Testing
-        _httpClient.PostAsync("https://localhost:7021/DictionaryAPI/analyze-json", content);
-
         if (!response.IsSuccessStatusCode)
         {
             // Log the error details for debugging purposes (optional)
@@ -174,10 +174,10 @@ public class ChatHub : Hub
             Console.WriteLine(message.Content);
         }
 
-        // TODO: send chat log to OwlyStringReaderAPI
+        // Send chat log to OwlyStringReaderAPI
         var requestJson = chatLog.SerializeForChatGPT();
         var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
-        var response = await _httpClient.PostAsync("https://localhost:7021/DictionaryAPI/analyze-json", content);
+        var response = await _httpClient.PostAsync(_owlyReaderAPILink, content);
         Console.WriteLine(response);
 
         // Send session data to DB for start and end time
