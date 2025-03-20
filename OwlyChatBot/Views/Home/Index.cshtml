@@ -88,23 +88,40 @@
         document.addEventListener("DOMContentLoaded", function () {
             const messageInput = document.getElementById("messageInput");
             const sendButton = document.getElementById("sendButton");
+            const messageArea = document.querySelector(".messageArea");
 
             function sendMessage() {
                 const message = messageInput.value.trim();
                 if (message !== "") {
                     sendButton.click();
-                    messageInput.value = ""; 
+                    messageInput.value = "";
                 }
             }
 
+            function scrollToBottom() {
+                // Ensure the scroll happens after the new message is rendered
+                setTimeout(() => {
+                    messageArea.scrollTop = messageArea.scrollHeight;
+                }, 0);
+            }
+
+            sendButton.addEventListener("click", function () {
+                sendMessage();
+                scrollToBottom();
+            });
+
             messageInput.addEventListener("keypress", function (event) {
                 if (event.key === "Enter") {
-                    event.preventDefault(); 
+                    event.preventDefault();
                     sendMessage();
+                    scrollToBottom();
                 }
             });
 
-            sendButton.addEventListener("click", sendMessage);
+            // Observe changes in the message list to auto-scroll when a new message is added
+            const observer = new MutationObserver(scrollToBottom);
+            observer.observe(document.getElementById("messagesList"), { childList: true });
         });
     </script>
+
 }
