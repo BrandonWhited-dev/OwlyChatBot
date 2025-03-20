@@ -404,3 +404,5 @@ OwlyChatBot/appsettings.json
 OwlyResourceAPI/appsettings.json
 
 OwlyReaderAPI/appsettings.json
+/OwlyResourceAPI/appsettings.json
+/OwlyReaderAPI/appsettings.json
