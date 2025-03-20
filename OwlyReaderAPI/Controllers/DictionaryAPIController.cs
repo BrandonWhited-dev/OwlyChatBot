@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using OwlyReaderAPI;
+using System.Reflection.Metadata.Ecma335;
 
 namespace OwlyReaderAPI.Controllers
 {
@@ -27,7 +28,7 @@ namespace OwlyReaderAPI.Controllers
         {
             string inputText = ChatLogProcessor.ExtractUserMessages(jsonPayload.GetRawText());
 
-            if (string.IsNullOrEmpty(inputText)) 
+            if (string.IsNullOrEmpty(inputText))
             {
                 return BadRequest("No valid user messages found in JSON");
             }
@@ -42,11 +43,16 @@ namespace OwlyReaderAPI.Controllers
         [HttpGet(Name = "analyze")]
         public async Task<IActionResult> AnalyzeText(string inputText)
         {
+            Console.WriteLine("\n=== Starting Text Analysis ===");
+            Console.WriteLine($"Input Text: {inputText}");
+
             var response = new WordResponse { OriginalText = inputText };
             var words = inputText.Split(new[] { ' ', ',', '.', '?', '!', '/' }, StringSplitOptions.RemoveEmptyEntries);
+            Console.WriteLine($"Split into {words.Length} words");
 
             foreach (var word in words)
             {
+                Console.WriteLine($"\nProcessing word: {word}");
                 var apiResult = await GetWordInfoAsync(word.ToLower());
                 var wordDef = new WordDefinition { Word = word };
 
@@ -55,18 +61,30 @@ namespace OwlyReaderAPI.Controllers
                     var uniquePartsOfSpeech = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var meaning in apiResult.Meanings)
                     {
-                        Console.WriteLine($"[DEBUG] Found Part of Speech: {meaning.PartOfSpeech} for {word}");
+                        Console.WriteLine($"Found Part of Speech: {meaning.PartOfSpeech} for {word}");
                         if (IsRelevantPartOfSpeech(meaning.PartOfSpeech))
                         {
                             uniquePartsOfSpeech.Add(meaning.PartOfSpeech);
                         }
                     }
                     wordDef.PartsOfSpeech.AddRange(uniquePartsOfSpeech);
+                    Console.WriteLine($"Final parts of speech for {word}: {string.Join(", ", uniquePartsOfSpeech)}");
+                }
+                else
+                {
+                    Console.WriteLine($"No meanings found for word: {word}");
                 }
                 response.WordDefinitions.Add(wordDef);
             }
+
+            // Process the response with WordAnalytics
+            Console.WriteLine("\n=== Starting Word Analytics Processing ===");
+            WordAnalytics.ProcessWordResponse(response);
+
+            Console.WriteLine("=== Text Analysis Complete ===\n");
             return Ok(response);
         }
+
         // Physically grab the word and send it to the API, wait for its response,
         // and allow for the other methods to utilize the definition returned
 
@@ -74,18 +92,22 @@ namespace OwlyReaderAPI.Controllers
         {
             try
             {
+                Console.WriteLine($"Fetching API data for word: {word}");
                 var response = await _httpClient.GetAsync($"{BaseUrl}{word}");
                 if (response.IsSuccessStatusCode)
                 {
                     var jsonResponse = await response.Content.ReadAsStringAsync();
                     Console.WriteLine($"API response for '{word}': {jsonResponse}");
                     return JsonSerializer.Deserialize<List<DictionaryAPIResponse>>(jsonResponse)?.FirstOrDefault();
-
+                }
+                else
+                {
+                    Console.WriteLine($"API request failed for '{word}': {response.StatusCode}");
                 }
             }
             catch (HttpRequestException ex)
             {
-                Console.WriteLine($"Error contacting Dictionary API: {ex.Message}");
+                Console.WriteLine($"Error contacting Dictionary API for '{word}': {ex.Message}");
             }
             return null;
         }
@@ -125,6 +147,29 @@ namespace OwlyReaderAPI.Controllers
             [JsonPropertyName("example")]
             public string Example { get; set; }
 
+        }
+
+        [HttpGet("statistics/{partOfSpeech}")]
+        public IActionResult GetStatisticsByPartOfSpeech(string partOfSpeech)
+        {
+            Console.WriteLine($"\n=== Retrieving Statistics for Part of Speech: {partOfSpeech} ===");
+            var stats = WordAnalytics.GetWordsByPartOfSpeech(partOfSpeech);
+            if (stats.Count == 0)
+            {
+                Console.WriteLine($"No statistics found for part of speech: {partOfSpeech}");
+                return NotFound($"No statistics found for part of speech: {partOfSpeech}");
+            }
+            Console.WriteLine($"Found {stats.Count} words for {partOfSpeech}");
+            return Ok(stats);
+        }
+
+        [HttpPost("reset-statistics")]
+        public IActionResult ResetStatistics()
+        {
+            Console.WriteLine("\n=== Resetting Statistics ===");
+            WordAnalytics.Reset();
+            Console.WriteLine("Statistics have been reset");
+            return Ok("Statistics have been reset");
         }
     }
 }
