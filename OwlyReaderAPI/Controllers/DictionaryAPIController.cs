@@ -81,15 +81,8 @@ namespace OwlyReaderAPI.Controllers
             Console.WriteLine("\n=== Starting Word Analytics Processing ===");
             WordAnalytics.ProcessWordResponse(response);
 
-            // Return both the original response and the processed statistics
-            var result = new
-            {
-                WordAnalysis = response,
-                Statistics = WordAnalytics.GetWordStatistics()
-            };
-
             Console.WriteLine("=== Text Analysis Complete ===\n");
-            return Ok(result);
+            return Ok(response);
         }
 
         // Physically grab the word and send it to the API, wait for its response,
@@ -154,15 +147,6 @@ namespace OwlyReaderAPI.Controllers
             [JsonPropertyName("example")]
             public string Example { get; set; }
 
-        }
-
-        [HttpGet("statistics")]
-        public IActionResult GetAllStatistics()
-        {
-            Console.WriteLine("\n=== Retrieving All Statistics ===");
-            var stats = WordAnalytics.GetWordStatistics();
-            Console.WriteLine($"Retrieved statistics for {stats.Count} parts of speech");
-            return Ok(stats);
         }
 
         [HttpGet("statistics/{partOfSpeech}")]

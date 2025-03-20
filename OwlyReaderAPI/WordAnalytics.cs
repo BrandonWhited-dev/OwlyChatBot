@@ -39,6 +39,9 @@ namespace OwlyReaderAPI
                         (_, count) => count + 1
                     );
                     Console.WriteLine($"Updated in-memory count for '{wordDef.Word}' ({partOfSpeech}): {newCount}");
+                    
+                    // Update the response with the current count
+                    wordDef.UsageCounts[partOfSpeech] = newCount;
                 }
             }
 
@@ -56,7 +59,7 @@ namespace OwlyReaderAPI
                         CommandText = "StoreOrUpdateWord"
                     };
                     sqlCommand.Parameters.AddWithValue("p_Word", wordEntry.Key);
-                    sqlCommand.Parameters.AddWithValue("p_Type", posEntry.Key);
+                    sqlCommand.Parameters.AddWithValue("p_POS", posEntry.Key);
                     sqlCommand.Parameters.AddWithValue("p_UsageCount", wordEntry.Value);
 
                     int result = db.ExecuteNonQuery(sqlCommand);
@@ -73,40 +76,6 @@ namespace OwlyReaderAPI
             Console.WriteLine("\n=== Word Response Processing Complete ===\n");
         }
 
-        public static Dictionary<string, Dictionary<string, int>> GetWordStatistics()
-        {
-            Console.WriteLine("\n=== Retrieving Word Statistics ===");
-            // Get statistics from database instead of in-memory dictionary
-            MySqlCommand sqlCommand = new MySqlCommand
-            {
-                CommandType = CommandType.StoredProcedure,
-                CommandText = "GetAllWordStatistics"
-            };
-
-            DataTable statisticsData = db.ExecuteQuery(sqlCommand);
-            Dictionary<string, Dictionary<string, int>> statistics = new();
-
-            Console.WriteLine($"Retrieved {statisticsData.Rows.Count} rows from database");
-
-            foreach (DataRow row in statisticsData.Rows)
-            {
-                string partOfSpeech = (string)row["Type"];
-                string word = (string)row["Word"];
-                int count = Convert.ToInt32(row["UsageCount"]);
-
-                if (!statistics.ContainsKey(partOfSpeech))
-                {
-                    statistics[partOfSpeech] = new Dictionary<string, int>();
-                }
-
-                statistics[partOfSpeech][word] = count;
-                Console.WriteLine($"Word: {word}, Type: {partOfSpeech}, Count: {count}");
-            }
-
-            Console.WriteLine("=== Word Statistics Retrieval Complete ===\n");
-            return statistics;
-        }
-
         public static Dictionary<string, int> GetWordsByPartOfSpeech(string partOfSpeech)
         {
             Console.WriteLine($"\n=== Retrieving Words for Part of Speech: {partOfSpeech} ===");
@@ -117,7 +86,7 @@ namespace OwlyReaderAPI
                 CommandText = "GetWordsByType"
             };
 
-            sqlCommand.Parameters.AddWithValue("p_Type", partOfSpeech);
+            sqlCommand.Parameters.AddWithValue("p_POS", partOfSpeech);
 
             DataTable wordsData = db.ExecuteQuery(sqlCommand);
             Dictionary<string, int> wordsByType = new();
