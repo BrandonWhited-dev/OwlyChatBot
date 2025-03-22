@@ -27,10 +27,31 @@ namespace OwlyChatBot.Controllers
         {
             return View();
         }
+
         public IActionResult Resource()
         {
-            // TODO: call the api and give data via tempdata to the view
+            // call the api and give data via tempdata to the view
+            ListOfResources resources = GetListOfResources().Result;
+            string data = JsonSerializer.Serialize(resources);
+            TempData["Resources"] = data;
+
             return View();
+        }
+
+        public async Task<ListOfResources> GetListOfResources()
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync(_owlyResourceAPILink + "/GetResources");
+                response.EnsureSuccessStatusCode();
+
+                var json = await response.Content.ReadAsStringAsync();
+                return JsonSerializer.Deserialize<ListOfResources>(json);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
