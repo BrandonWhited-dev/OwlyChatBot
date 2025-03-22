@@ -1,18 +1,21 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using OwlyChatBot.Models;
+using System.Text.Json;
 
 namespace OwlyChatBot.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-        private readonly IConfiguration _configuration;
+        private readonly HttpClient _httpClient;
+        private readonly string _owlyResourceAPILink;
 
-        public HomeController(ILogger<HomeController> logger, IConfiguration configuration)
+        public HomeController(ILogger<HomeController> logger, IConfiguration configuration, HttpClient httpClient)
         {
             _logger = logger;
-            _configuration = configuration;
+            _httpClient = httpClient;
+            _owlyResourceAPILink = configuration["OwlyResourceAPI:ApiLink"]; // Retrieve Resource API link securely from appsettings.json or environment variables
         }
 
         public IActionResult Index()
