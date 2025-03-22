@@ -70,7 +70,7 @@ public class ChatHub : Hub
     {
         try
         {
-            var response = await _httpClient.GetAsync(_owlyResourceAPILink);
+            var response = await _httpClient.GetAsync(_owlyResourceAPILink + "/GetResources");
             response.EnsureSuccessStatusCode();
 
             var json = await response.Content.ReadAsStringAsync();
@@ -177,7 +177,7 @@ public class ChatHub : Hub
         // Send chat log to OwlyStringReaderAPI
         var requestJson = chatLog.SerializeForChatGPT();
         var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
-        var response = await _httpClient.PostAsync(_owlyReaderAPILink, content);
+        var response = await _httpClient.PostAsync(_owlyReaderAPILink + "/analyze-json", content);
         Console.WriteLine(response);
 
         // Send session data to DB for start and end time
