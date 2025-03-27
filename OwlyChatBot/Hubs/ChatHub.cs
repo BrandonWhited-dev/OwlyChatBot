@@ -8,6 +8,8 @@ public class ChatHub : Hub
     private readonly HttpClient _httpClient;
     // Ask for an API key to put in your app settings
     private readonly string _openAiApiKey;
+    private readonly string _owlyResourceAPILink;
+    private readonly string _owlyReaderAPILink;
 
     // Dictionary to store message history per connection (or user)
     private static Dictionary<string, ChatLog> userChatHistory = new Dictionary<string, ChatLog>();
@@ -20,6 +22,8 @@ public class ChatHub : Hub
     {
         _httpClient = httpClient;
         _openAiApiKey = configuration["OpenAI:ApiKey"]; // Retrieve API key securely from appsettings.json or environment variables
+        _owlyResourceAPILink = configuration["OwlyResourceAPI:ApiLink"]; // Retrieve Resource API link securely from appsettings.json or environment variables
+        _owlyReaderAPILink = configuration["OwlyReaderAPI:ApiLink"]; // Retrieve Reader API link securely from appsettings.json or environment variables
     }
 
     /// <summary>
@@ -33,13 +37,23 @@ public class ChatHub : Hub
         // Initialize chat log for the user if it doesn't exist
         if (!userChatHistory.ContainsKey(connectionId))
         {
-            userChatHistory[connectionId] = new ChatLog();
+            var resources = GetListOfResources().Result;
+            ChatLog newChatLog;
+            if (resources != null)
+            {
+                newChatLog = new ChatLog(resources.ToString());
+            }
+            else
+            {
+                newChatLog = new ChatLog();
+            }
+            userChatHistory[connectionId] = newChatLog;
         }
 
-        var chatLog = userChatHistory[connectionId];
+        ChatLog chatLog = userChatHistory[connectionId];
 
         // Send an empty user message to trigger an automatic bot response
-        chatLog.AddMessage(new Message(Roles.user, "")); 
+        chatLog.AddMessage(new Message(Roles.user, ""));
 
         // Get ChatGPT response based on just the system message
         string chatGptResponse = await GetChatGptResponse(chatLog);
@@ -51,6 +65,21 @@ public class ChatHub : Hub
         await Clients.Caller.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
 
         await base.OnConnectedAsync();
+    }
+    public async Task<ListOfResources> GetListOfResources()
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync(_owlyResourceAPILink + "/GetResources");
+            response.EnsureSuccessStatusCode();
+
+            var json = await response.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<ListOfResources>(json);
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
     }
 
     /// <summary>
@@ -82,6 +111,9 @@ public class ChatHub : Hub
 
         // Prepare the conversation for ChatGPT API (sending both user and bot messages)
         string chatGptResponse = await GetChatGptResponse(conversationHistory);
+
+        // Add response to chat history
+        userChatHistory[Context.ConnectionId].AddMessage(new Message(Roles.assistant, chatGptResponse));
 
         // Send ChatGPT response back to all clients (or use Clients.Caller for private messages)
         await Clients.All.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
@@ -117,4 +149,45 @@ public class ChatHub : Hub
         using var doc = JsonDocument.Parse(responseJson);
         return doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
     }
+
+    /// <summary>
+    /// Called when a client disconnects from the hub. This method is triggered when the user closes the browser tab, 
+    /// loses connection, or disconnects manually.
+    /// </summary>
+    /// <param name="exception">The exception that caused the disconnection. Necessary for the base. </param>
+    /// <returns>A Task representing the asynchronous operation.</returns>
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        // Retrieve the unique connection ID of the disconnected client
+        string connectionId = Context.ConnectionId;
+        // Gets chat log
+        ChatLog chatLog = userChatHistory[connectionId];
+        // End session
+        chatLog.CurrentSession.End();
+
+        // display chatlog to console
+        Console.WriteLine($"Client with connection ID {connectionId} has disconnected.");
+        Console.WriteLine(chatLog.CurrentSession.StartTime.ToString());
+        Console.WriteLine(chatLog.CurrentSession.EndTime.ToString());
+        foreach (var message in chatLog.Messages)
+        {
+            Console.WriteLine(message.Content);
+        }
+
+        // Send chat log to OwlyStringReaderAPI
+        var requestJson = chatLog.SerializeForChatGPT();
+        var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
+        var response = await _httpClient.PostAsync(_owlyReaderAPILink + "/analyze-json", content);
+        Console.WriteLine(response);
+
+        // Send session data to DB for start and end time
+        Console.WriteLine("Write Session to DB...");
+        WriteSession.CreateNew(chatLog.CurrentSession);
+
+        Console.ReadLine();
+
+        // I am overriding the method, but I still one the proper cleanup to happen on disconnect from base.
+        await base.OnDisconnectedAsync(exception);
+    }
+
 }

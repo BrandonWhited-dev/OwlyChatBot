@@ -15,6 +15,13 @@ namespace OwlyChatBot.Models
         /// </summary>
         private string model = "gpt-3.5-turbo";
 
+        private Session currentSession;
+
+        public Session CurrentSession
+        {
+            get { return currentSession; }
+        }
+
         // Public getter for accessing the model name
         public string Model { get => model; }
 
@@ -26,6 +33,11 @@ namespace OwlyChatBot.Models
         // Public getter for accessing the messages list
         public List<Message> Messages { get => messages; }
 
+        //  TODO: refine initial prompt
+        private string prompt = "You are 'Owly,' a friendly AI assistant designed to be supportive in a casual, conversational tone. " +
+    "If the user expresses distress, offer support and provide mental health resources. Otherwise, be uplifting, encouraging, " +
+    "and positive. You are a supportive companion, not a therapist.";
+
         /// <summary>
         /// Default constructor for ChatLog.
         /// Initializes the conversation with a system message setting the bot's identity.
@@ -33,7 +45,16 @@ namespace OwlyChatBot.Models
         public ChatLog()
         {
             // Add a system message to introduce the bot and its purpose.
-            messages.Add(new Message(Roles.system, "Your name is Owly. You are a mental health chatbot for Temple University. If during the conversation you think a student needs professional help, link them to https://temple.edu"));
+            messages.Add(new Message(Roles.system, prompt));
+            // Start session
+            currentSession = new Session();
+        }
+        // add reources to prompt and a new constructor
+        public ChatLog(string promptRefinement)
+        {
+          prompt += promptRefinement;
+            messages.Add(new Message(Roles.system, prompt));
+            currentSession = new Session();
         }
 
         /// <summary>
