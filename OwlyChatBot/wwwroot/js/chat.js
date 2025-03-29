@@ -11,7 +11,7 @@ connection.on("ReceiveMessage", (user, message) => {
 
     if (user === "Temple Student") {
         li.style.listStyleType = "none";
-        li.className = "StudentMessage";
+        li.className = "UserMessage";
         li.innerHTML = `
          <img src="/images/temple.png" alt="temple" style="width:20px; height:20px; vertical-align:middle; margin-right:5px;">
 
