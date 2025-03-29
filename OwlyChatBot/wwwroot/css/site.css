@@ -20,3 +20,13 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+.UserMessage{
+    margin-left:auto;
+    color: green;
+}
+
+.BotMessage{
+    margin-right:auto;
+    color: blue;
+}
