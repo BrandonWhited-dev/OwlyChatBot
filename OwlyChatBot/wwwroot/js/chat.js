@@ -12,7 +12,7 @@ connection.on("ReceiveMessage", (user, message) => {
     if (user === "Temple Student") {
         li.style.listStyleType = "none";
         li.className = "UserMessage";
-        li.innerHTML = `${message}`;
+        li.innerHTML = `<p style="background-color:bisque; border-radius:10px; padding:5px;">${message}</p>`;
     } else {
         // Remove bullet point and add the Owly icon for other users
         li.style.listStyleType = "none";
