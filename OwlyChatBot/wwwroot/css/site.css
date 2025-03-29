@@ -29,6 +29,8 @@ body {
 }
 
 .BotMessage{
-    margin-right:auto;
+    margin-right:25%;
+    display: flex;
+    justify-content:left;
     color: blue;
 }
