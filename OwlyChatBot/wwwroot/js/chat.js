@@ -11,6 +11,7 @@ connection.on("ReceiveMessage", (user, message) => {
 
     if (user === "Temple Student") {
         li.style.listStyleType = "none";
+        li.className = "StudentMessage";
         li.innerHTML = `
          <img src="/images/temple.png" alt="temple" style="width:20px; height:20px; vertical-align:middle; margin-right:5px;">
 
@@ -18,6 +19,7 @@ connection.on("ReceiveMessage", (user, message) => {
     } else {
         // Remove bullet point and add the Owly icon for other users
         li.style.listStyleType = "none";
+        li.className = "BotMessage";
         li.innerHTML = `
             <img src="/images/owly.png" alt="Owly Icon" style="width:20px; height:20px; vertical-align:middle; margin-right:5px;">
             <strong>${user}:</strong> ${message}
