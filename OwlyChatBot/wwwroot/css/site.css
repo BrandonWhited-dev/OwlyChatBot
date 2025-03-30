@@ -25,12 +25,12 @@ body {
     margin-left:25%;
     display: flex;
     justify-content:right;
-    color: green;
+    color: white;
 }
 
 .BotMessage{
     margin-right:25%;
     display: flex;
     justify-content:left;
-    color: blue;
+    color: black;
 }
