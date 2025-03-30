@@ -22,11 +22,14 @@ body {
 }
 
 .UserMessage{
+    padding-top:1rem;
     margin-left:25%;
     display: flex;
     justify-content:right;
     color: white;
 }
+
+
 
 .BotMessage{
     margin-right:25%;
