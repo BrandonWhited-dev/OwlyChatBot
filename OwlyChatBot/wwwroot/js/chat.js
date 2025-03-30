@@ -19,7 +19,7 @@ connection.on("ReceiveMessage", (user, message) => {
         li.className = "BotMessage";
         li.innerHTML = `
   <img src="/images/owly.png" alt="Owly Icon"
-       style="width: 20px; height: 20px; vertical-align: middle; margin-right: 5px;">
+       style="width: 20px; height: 20px; vertical-align: middle; margin-right: 5px; margin-top: 9px;">
   <p style="background-color: lightgray; padding: 5px; border-radius: 5px; display: inline-block; margin: 0;">
     ${message}
   </p>
