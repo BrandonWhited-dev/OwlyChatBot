@@ -38,6 +38,3 @@ body {
     justify-content:left;
     color: black;
 }
-.navbar-toggler-icon {
-    filter: invert(1);
-}
