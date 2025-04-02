@@ -8,6 +8,7 @@ html {
   }
 }
 
+
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
@@ -19,4 +20,24 @@ html {
 
 body {
   margin-bottom: 60px;
+}
+
+.UserMessage{
+    padding-top:1rem;
+    margin-left:25%;
+    display: flex;
+    justify-content:right;
+    color: white;
+}
+
+
+
+.BotMessage{
+    margin-right:25%;
+    display: flex;
+    justify-content:left;
+    color: black;
+}
+.navbar-toggler-icon {
+    filter: invert(1);
 }
