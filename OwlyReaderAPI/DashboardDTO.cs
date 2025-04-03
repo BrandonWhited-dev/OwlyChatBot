@@ -1,12 +1,12 @@
 ﻿namespace OwlyReaderAPI
 {
-    public class DashbaordDTO
+    public class DashboardDTO
     {
 
         public List<WordStat> TopWordsOverall { get; set; } = new();
         public List<WordStat> TopWordsByPOS { get; set; } = new();
 
-        public List<POSUsageStat> POSUSageCounts { get; set; } = new();
+        public List<POSUsageStat> POSUsageCounts { get; set; } = new();
 
         public List<POSWordCountStat> POSWordCounts { get; set; } = new();
 
