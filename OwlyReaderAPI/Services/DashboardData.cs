@@ -12,7 +12,7 @@ namespace OwlyReaderAPI.Services
             dbConnect = new DBConnect();
         }
 
-        public DashboardDTO GetDashboardData(string posFilter)
+        public DashboardDTO GetDashboardData()
         {
             var dashboardDTO = new DashboardDTO();
 

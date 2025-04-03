@@ -18,9 +18,9 @@ namespace OwlyReaderAPI.Controllers
         }
 
         [HttpGet("dashboarddata")]
-        public IActionResult GetDashboardData([FromQuery] string pos)
+        public IActionResult GetDashboardData()
         {
-            var data = service.GetDashboardData(pos);
+            var data = service.GetDashboardData();
             return Ok(data);
         }
     }
