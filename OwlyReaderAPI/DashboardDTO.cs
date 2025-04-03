@@ -4,7 +4,7 @@
     {
 
         public List<WordStat> TopWordsOverall { get; set; } = new();
-        public List<WordStat> TopWordsByPOS { get; set; } = new();
+        public Dictionary<string, List<WordStat>> TopWordsByPOS { get; set; } = new();
 
         public List<POSUsageStat> POSUsageCounts { get; set; } = new();
 

@@ -17,9 +17,9 @@ namespace OwlyReaderAPI.Services
             var dashboardDTO = new DashboardDTO();
 
             dashboardDTO.TopWordsOverall = GetTopWordsOverall();
-            dashboardDTO.TopWordsByPOS = GetTopWordsByPOS(posFilter);
             dashboardDTO.POSWordCounts = GetPOSWordCounts();
             dashboardDTO.POSUsageCounts = GetPOSUsageCounts();
+            dashboardDTO.TopWordsByPOS = GetTopWordsGroupedByPOS();
 
             return dashboardDTO;
         }
@@ -34,6 +34,36 @@ namespace OwlyReaderAPI.Services
             };
             return ParseWordStats(dbConnect.ExecuteQuery(cmd));
         }
+
+        private Dictionary<string, List<WordStat>> GetTopWordsGroupedByPOS()
+        {
+            var cmd = new MySqlCommand("GetTopWordsGroupedByPOS")
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            var table = dbConnect.ExecuteQuery(cmd);
+            var grouped = new Dictionary<string, List<WordStat>>();
+
+            foreach (DataRow row in table.Rows)
+            {
+                var pos = row["POS"].ToString();
+                if (!grouped.ContainsKey(pos))
+                {
+                    grouped[pos] = new List<WordStat>();
+                }
+
+                grouped[pos].Add(new WordStat
+                {
+                    Word = row["Word"].ToString(),
+                    POS = pos, 
+                    UsageCount = Convert.ToInt32(row["UsageCount"])
+                });
+            }
+
+            return grouped;
+        }
+
 
         private List<WordStat> GetTopWordsByPOS(string pos)
         {
