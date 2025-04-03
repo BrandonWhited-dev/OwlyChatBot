@@ -30,7 +30,7 @@
     public class POSWordCountStat
     {
         public string POS { get; set; }
-        public int Count { get; set; }
+        public int UsageCount { get; set; }
 
     }
 }
