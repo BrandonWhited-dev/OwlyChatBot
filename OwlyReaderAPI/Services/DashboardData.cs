@@ -92,7 +92,7 @@ namespace OwlyReaderAPI.Services
                 list.Add(new POSUsageStat
                 {
                     POS = row["POS"].ToString(),
-                    UsageCount = Convert.ToInt32(row["UsageCount"])
+                    UsageCount = Convert.ToInt32(row["TotalUsage"])
                 });
             }
 
@@ -114,7 +114,7 @@ namespace OwlyReaderAPI.Services
                 list.Add(new POSWordCountStat
                 {
                     POS = row["POS"].ToString(),
-                    Count = Convert.ToInt32(row["UsageCount"])
+                    UsageCount = Convert.ToInt32(row["Count"])
                 });
             }
             return list;
