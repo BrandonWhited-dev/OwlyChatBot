@@ -1,70 +1,7 @@
 ﻿<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
 <style>
-    .chatContainer {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 80vh;
-        width: 100%;
-        max-width: 100vw;
-        margin: auto;
-        padding: 10px;
-    }
-
-    .messageArea {
-        flex-grow: 1;
-        overflow-y: auto;
-        border: 1px solid #ccc;
-        padding: 15px;
-        border-radius: 8px;
-        width: 100%; /* Ensure it takes full width */
-        background-color: rgba(255, 255, 255, 0.7);
-        box-sizing: border-box; /* Ensures padding doesn't exceed width */
-    }
-
-        .messageArea::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: url('/images/owly.png');
-            background-size: 150px;
-            background-position: center;
-            background-repeat: no-repeat;
-            opacity: 0.1;
-            pointer-events: none;
-        }
-
-
-    .inputArea {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        width: 100%;
-        box-sizing: border-box;
-        margin-top: 10px;
-    }
-
-
-        .inputArea input {
-            flex-grow: 1; /*  Ensures input takes available space */
-            min-width: 0;
-            padding: 10px;
-            font-size: 16px;
-        }
-
-    .sendButton {
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 15px;
-        font-size: 18px;
-        white-space: nowrap;
-    }
+    
 
 </style>
 
