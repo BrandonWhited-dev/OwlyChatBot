@@ -64,20 +64,20 @@ body {
     box-sizing: border-box; /* Ensures padding doesn't exceed width */
 }
 
-    .messageArea::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: url('/images/owly.png');
-        background-size: 150px;
-        background-position: center;
-        background-repeat: no-repeat;
-        opacity: 0.1;
-        pointer-events: none;
-    }
+.messageArea::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('/images/owly.png');
+    background-size: 150px;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.1;
+    pointer-events: none;
+}
 
 
 .inputArea {
@@ -90,12 +90,12 @@ body {
 }
 
 
-    .inputArea input {
-        flex-grow: 1; /*  Ensures input takes available space */
-        min-width: 0;
-        padding: 10px;
-        font-size: 16px;
-    }
+.inputArea input {
+    flex-grow: 1; /*  Ensures input takes available space */
+    min-width: 0;
+    padding: 10px;
+    font-size: 16px;
+}
 
 .sendButton {
     height: 100%;
@@ -105,4 +105,10 @@ body {
     padding: 10px 15px;
     font-size: 18px;
     white-space: nowrap;
+}
+
+.UserMessage p {
+    background-color: #258cfb;
+    border-radius:10px;
+    padding: 5px;
 }
