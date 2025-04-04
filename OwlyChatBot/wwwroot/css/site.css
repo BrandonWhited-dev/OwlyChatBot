@@ -22,22 +22,6 @@ body {
   margin-bottom: 60px;
 }
 
-.UserMessage{
-    padding-top:1rem;
-    margin-left:25%;
-    display: flex;
-    justify-content:right;
-    color: white;
-}
-
-
-
-.BotMessage{
-    margin-right:25%;
-    display: flex;
-    justify-content:left;
-    color: black;
-}
 .navbar-toggler-icon {
     filter: invert(1);
 }
@@ -107,8 +91,42 @@ body {
     white-space: nowrap;
 }
 
+
+.UserMessage {
+    padding-top: 1rem;
+    margin-left: 25%;
+    display: flex;
+    justify-content: right;
+    color: white;
+}
+
+
+
+.BotMessage {
+    margin-right: 25%;
+    display: flex;
+    justify-content: left;
+    color: black;
+}
+
 .UserMessage p {
     background-color: #258cfb;
     border-radius:10px;
     padding: 5px;
+}
+
+.BotMessage img {
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+    margin-right: 5px;
+    margin-top: 9px;
+}
+
+.BotMessage p {
+    background-color: lightgray;
+    padding: 5px;
+    border-radius: 5px;
+    display: inline-block;
+    margin: 0;
 }
