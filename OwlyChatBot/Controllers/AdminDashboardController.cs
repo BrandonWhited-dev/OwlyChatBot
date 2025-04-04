@@ -26,7 +26,7 @@ namespace OwlyChatBot.Controllers
                 });
             }
 
-            return View("~/Views/Dashboard/Index.cshtml", data);
+            return View(data);
         }
     }
 }

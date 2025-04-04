@@ -1,16 +1,18 @@
-﻿@model OwlyChatBot.Models.Dashboard.DashboardDTO
+﻿@using System.Text.Json
+
+@model OwlyChatBot.Models.Dashboard.DashboardDTO
 
 @{
     ViewData["Title"] = "Dashboard";
 }
 
 <link rel="stylesheet" href="~/css/dashboard.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 
 <div class="container mt-5">
-    <h2 class="text-center mb-4">Word Usage Dashbaord</h2>
-
-    <div class="row mb-3">
-        <div class="col-md-4">
+    <div class="section mb-5">
+        <h2 class="section-title">Word Usage Dashboard</h2>
+        <div class="filter-box">
             <label for="posFilter" class="form-label">Filter by Part of Speech:</label>
             <select id="posFilter" class="form-select">
                 <option value="overall">Top 10 Overall</option>
@@ -20,57 +22,110 @@
                 }
             </select>
         </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-hover" id="wordTable">
+                    <thead>
+                        <tr>
+                            <th>Word</th>
+                            <th>Part of Speech</th>
+                            <th>Usage Count</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wordTableBody">
+                        @foreach (var word in Model.TopWordsOverall.OrderByDescending(w => w.UsageCount))
+                        {
+                            <tr>
+                                <td>@word.Word</td>
+                                <td><span class="badge pos-badge">@word.POS</span></td>
+                                <td>@word.UsageCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-    <table class="table table-striped" id="wordTable">
-        <thead class="table-dark">
-            <tr>
-                <th>Word</th>
-                <th>Part of Speech</th>
-                <th>Usage Count</th>
-            </tr>
-        </thead>
-        <tbody id="wordTableBody">
-            @foreach (var word in Model.TopWordsOverall.OrderByDescending(w => w.UsageCount))
-            {
-                <tr>
-                    <td>@word.Word</td>
-                    <td>@word.POS</td>
-                    <td>@word.UsageCount</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <hr class="divider" />
+
+    <div class="section">
+        <h4 class="section-subtitle">Visual Statistics</h4>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="text-center">Total Usage by POS</h5>
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="text-center">Word Count by POS</h5>
+                        <canvas id="countChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        const posData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopWordsByPOS));
-        const overallData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopWordsOverall));
+        const posData = @Html.Raw(JsonSerializer.Serialize(Model.TopWordsByPOS));
+        const overallData = @Html.Raw(JsonSerializer.Serialize(Model.TopWordsOverall));
+        const usageStats = @Html.Raw(JsonSerializer.Serialize(Model.POSUsageCounts));
+        const wordCounts = @Html.Raw(JsonSerializer.Serialize(Model.POSWordCounts));
 
         const tableBody = document.getElementById('wordTableBody');
         const filter = document.getElementById('posFilter');
 
         filter.addEventListener('change', function () {
             const selected = this.value;
-            let data = [];
-
-            if (selected === "overall") {
-                data = overallData;
-            } else if (posData[selected]) {
-                data = posData[selected];
-            }
+            let data = (selected === "overall") ? overallData : posData[selected] || [];
 
             tableBody.innerHTML = '';
             data.sort((a, b) => b.UsageCount - a.UsageCount).forEach(word => {
                 const row = `<tr>
                     <td>${word.Word}</td>
-                    <td>${word.POS}</td>
+                    <td><span class="badge pos-badge">${word.POS}</span></td>
                     <td>${word.UsageCount}</td>
                 </tr>`;
                 tableBody.innerHTML += row;
             });
         });
+
+        new Chart(document.getElementById('usageChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: usageStats.map(s => s.POS),
+                datasets: [{
+                    label: 'Usage Count',
+                    data: usageStats.map(s => s.UsageCount)
+                }]
+            }
+        });
+
+        new Chart(document.getElementById('countChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: wordCounts.map(s => s.POS),
+                datasets: [{
+                    label: 'Word Count',
+                    data: wordCounts.map(s => s.UsageCount),
+                    backgroundColor: '#007bff'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
     </script>
 }
-</div>
