@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using OwlyChatBot.Services;
+using OwlyChatBot.Models;
+using System.Diagnostics;
 
 namespace OwlyChatBot.Controllers
 {
@@ -18,10 +20,13 @@ namespace OwlyChatBot.Controllers
             var data = await _apiClient.GetDashboardDataAsync();
             if (data == null)
             {
-                return View("Error");
+                return View("Error", new ErrorViewModel
+                {
+                    RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+                });
             }
 
-            return View(data);
+            return View("~/Views/Dashboard/Index.cshtml", data);
         }
     }
 }

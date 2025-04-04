@@ -1,0 +1,13 @@
+﻿table th, table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+h2 {
+    font-weight: bold;
+    color: #333;
+}
+
+#posFilter {
+    max-width: 300px;
+}

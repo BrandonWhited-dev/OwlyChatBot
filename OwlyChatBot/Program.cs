@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using OwlyChatBot.Services;
 using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -49,6 +50,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient();
 builder.Services.AddSignalR();
 builder.Services.AddAuthorization();
+builder.Services.AddHttpClient<DashboardAPIClient>();
 builder.Services.AddSingleton<OwlyChatBot.Models.DBConnect>();
 var app = builder.Build();
 

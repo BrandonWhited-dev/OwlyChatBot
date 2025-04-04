@@ -1,0 +1,76 @@
+﻿@model OwlyChatBot.Models.Dashboard.DashboardDTO
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<link rel="stylesheet" href="~/css/dashboard.css" />
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Word Usage Dashbaord</h2>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label for="posFilter" class="form-label">Filter by Part of Speech:</label>
+            <select id="posFilter" class="form-select">
+                <option value="overall">Top 10 Overall</option>
+                @foreach (var pos in Model.TopWordsByPOS.Keys.OrderBy(k => k))
+                {
+                    <option value="@pos">@pos</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <table class="table table-striped" id="wordTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Word</th>
+                <th>Part of Speech</th>
+                <th>Usage Count</th>
+            </tr>
+        </thead>
+        <tbody id="wordTableBody">
+            @foreach (var word in Model.TopWordsOverall.OrderByDescending(w => w.UsageCount))
+            {
+                <tr>
+                    <td>@word.Word</td>
+                    <td>@word.POS</td>
+                    <td>@word.UsageCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        const posData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopWordsByPOS));
+        const overallData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopWordsOverall));
+
+        const tableBody = document.getElementById('wordTableBody');
+        const filter = document.getElementById('posFilter');
+
+        filter.addEventListener('change', function () {
+            const selected = this.value;
+            let data = [];
+
+            if (selected === "overall") {
+                data = overallData;
+            } else if (posData[selected]) {
+                data = posData[selected];
+            }
+
+            tableBody.innerHTML = '';
+            data.sort((a, b) => b.UsageCount - a.UsageCount).forEach(word => {
+                const row = `<tr>
+                    <td>${word.Word}</td>
+                    <td>${word.POS}</td>
+                    <td>${word.UsageCount}</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        });
+    </script>
+}
+</div>
