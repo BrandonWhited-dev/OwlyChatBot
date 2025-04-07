@@ -1,11 +1,12 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - OwlyChatBot</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/OwlyChatBot.styles.css" asp-append-version="true" />
 </head>
@@ -13,7 +14,6 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-dark border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <!-- Temple University Logo in Top Left -->
                 <a class="navbar-brand d-flex align-items-center text-white" asp-area="" asp-controller="Home" asp-action="Index">
                     <img src="~/images/temple.png" alt="Temple University Logo" width="40" height="40" class="me-2">
                     OwlyChatBot
@@ -28,6 +28,12 @@
                     <ul class="navbar-nav">
                         <li class="nav-item">
                             <a class="nav-link text-white" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <!-- Darkmode Toggle Icon  -->
+                        <li class="nav-item d-flex align-items-center">
+                            <button id="themeToggleIcon" class="btn btn-link text-white fs-4 ms-2" style="text-decoration: none;" title="Toggle Theme">
+                                <i class="bi"></i>
+                            </button>
                         </li>
                     </ul>
 
@@ -55,7 +61,6 @@
                                     <div class="small text-muted ps-3">(215-111-1111)</div>
                                 </li>
                             </ul>
-
                         </li>
                     </ul>
                 </div>
@@ -78,6 +83,25 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        const themeButton = document.getElementById('themeToggleIcon');
+        const themeIcon = themeButton.querySelector('i');
+        const htmlTag = document.documentElement;
+
+        // Load saved theme or default to dark
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        htmlTag.setAttribute('data-bs-theme', savedTheme);
+        themeIcon.className = savedTheme === 'dark' ? 'bi bi-moon-stars' : 'bi bi-sun';
+
+        themeButton.addEventListener('click', () => {
+            const newTheme = htmlTag.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+            htmlTag.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeIcon.className = newTheme === 'dark' ? 'bi bi-moon-stars' : 'bi bi-sun';
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
