@@ -22,7 +22,6 @@ builder.Services.AddAuthentication(options =>
 
 
     options.Authority = authority;
-
     options.ClientId = clientId;
     options.ClientSecret = clientSecret;
     options.ResponseType = "code";
