@@ -23,7 +23,7 @@ namespace OwlyChatBot.Services
             {
                 var url = _dashboardApiLink + "/dashboarddata";
                 _logger.LogInformation("Sending request to: {Url}", url);
-
+                _logger.LogInformation("DashboardAPI base URL loaded: {BaseUrl}", _dashboardApiLink);
                 var response = await _httpClient.GetAsync(url);
 
                 if (!response.IsSuccessStatusCode)
