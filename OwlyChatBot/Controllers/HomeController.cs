@@ -31,6 +31,7 @@ namespace OwlyChatBot.Controllers
         public IActionResult Resource()
         {
             // call the api and give data via tempdata to the view
+
             ListOfResources resources = GetListOfResources().Result;
             string data = JsonSerializer.Serialize(resources);
             TempData["Resources"] = data;
