@@ -51,7 +51,7 @@ namespace OwlyChatBot.Controllers
             }
             catch (Exception ex)
             {
-                return null;
+                return new ListOfResources();
             }
         }
 
