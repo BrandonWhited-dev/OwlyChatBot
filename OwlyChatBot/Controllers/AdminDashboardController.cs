@@ -2,6 +2,7 @@
 using OwlyChatBot.Services;
 using OwlyChatBot.Models;
 using System.Diagnostics;
+using System.Linq;
 
 namespace OwlyChatBot.Controllers
 {
@@ -27,6 +28,12 @@ namespace OwlyChatBot.Controllers
             }
 
             return View(data);
+        }
+
+        // Method that gets the durations of all sessions and computes the average
+        public double AverageSessionDuration()
+        {
+            return ReadSession.GetSessionDurations().Average();
         }
     }
 }
