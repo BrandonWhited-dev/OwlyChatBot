@@ -56,7 +56,7 @@
             <div class="col-md-6 mb-4">
                 <div class="card shadow-sm">
                     <div class="card-body">
-                        <h5 class="text-center">Total Usage by POS</h5>
+                        <h5 class="text-center">Total Usage by Part of Speech</h5>
                         <canvas id="usageChart"></canvas>
                     </div>
                 </div>
@@ -64,7 +64,7 @@
             <div class="col-md-6 mb-4">
                 <div class="card shadow-sm">
                     <div class="card-body">
-                        <h5 class="text-center">Word Count by POS</h5>
+                        <h5 class="text-center">Word Count by Part of Speech</h5>
                         <canvas id="countChart"></canvas>
                     </div>
                 </div>
@@ -89,6 +89,7 @@
             let data = (selected === "overall") ? overallData : posData[selected] || [];
 
             tableBody.innerHTML = '';
+
             data.sort((a, b) => b.UsageCount - a.UsageCount).forEach(word => {
                 const row = `<tr>
                     <td>${word.Word}</td>
@@ -98,32 +99,88 @@
                 tableBody.innerHTML += row;
             });
         });
-
+        // 🍩 Doughnut Chart – Total Usage Count by POS
         new Chart(document.getElementById('usageChart').getContext('2d'), {
             type: 'doughnut',
             data: {
                 labels: usageStats.map(s => s.POS),
                 datasets: [{
-                    label: 'Usage Count',
-                    data: usageStats.map(s => s.UsageCount)
+                    label: 'Total Usage Count by Part of Speech',
+                    data: usageStats.map(s => s.UsageCount),
+                    backgroundColor: [
+                        '#3498db', '#9b59b6', '#f1c40f', '#e67e22', '#1abc9c', '#2ecc71'
+                    ]
                 }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                return `${label}: ${value} total word uses`;
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 16
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'How Often Words of Each Part of Speech Were Used'
+                    }
+                }
             }
         });
 
+        // 📊 Bar Chart – Unique Word Count by POS
         new Chart(document.getElementById('countChart').getContext('2d'), {
             type: 'bar',
             data: {
                 labels: wordCounts.map(s => s.POS),
                 datasets: [{
-                    label: 'Word Count',
-                    data: wordCounts.map(s => s.UsageCount),
-                    backgroundColor: '#007bff'
+                    label: 'Unique Words by Part of Speech',
+                    data: wordCounts.map(s => s.UsageCount), // still correct!
+                    backgroundColor: '#2f3542'
                 }]
             },
             options: {
                 responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return `${context.label}: ${context.parsed.y} unique words`;
+                            }
+                        }
+                    },
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Total Number of Unique Words per Part of Speech'
+                    }
+                },
                 scales: {
-                    y: { beginAtZero: true }
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Word Count'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Part of Speech'
+                        }
+                    }
                 }
             }
         });
