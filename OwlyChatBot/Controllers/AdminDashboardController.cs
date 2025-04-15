@@ -2,6 +2,7 @@
 using OwlyChatBot.Services;
 using OwlyChatBot.Models;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 
 namespace OwlyChatBot.Controllers
 {
