@@ -104,7 +104,7 @@ public class ChatHub : Hub
         userChatHistory[Context.ConnectionId].AddMessage(newMessage);
 
         // Send the new message to all connected clients
-        await Clients.All.SendAsync("ReceiveMessage", user, message);
+        await Clients.Caller.SendAsync("ReceiveMessage", user, message);
 
         // Get the full conversation history for this user (all user and bot messages)
         var conversationHistory = userChatHistory[Context.ConnectionId];
@@ -116,7 +116,7 @@ public class ChatHub : Hub
         userChatHistory[Context.ConnectionId].AddMessage(new Message(Roles.assistant, chatGptResponse));
 
         // Send ChatGPT response back to all clients (or use Clients.Caller for private messages)
-        await Clients.All.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
+        await Clients.Caller.SendAsync("ReceiveMessage", "Owly", chatGptResponse);
     }
 
     /// <summary>
