@@ -27,13 +27,18 @@ namespace OwlyChatBot.Controllers
                 });
             }
 
-            return View(data);
-        }
+            //session duration information 
+            var durations = ReadSession.GetSessionDurations();
+            if (durations != null && durations.Count > 0)
+            {
+                double avgSeconds = durations.Average();
+                data.AverageSessionDuration = TimeSpan.FromSeconds(avgSeconds).ToString(@"hh\:mm\:ss");
+            } else
+            {
+                data.AverageSessionDuration = "00:00:00";
+            }
 
-        // Method that gets the durations of all sessions and computes the average
-        public double AverageSessionDuration()
-        {
-            return ReadSession.GetSessionDurations().Average();
+                return View(data);
         }
     }
 }

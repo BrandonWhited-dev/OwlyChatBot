@@ -8,6 +8,9 @@ namespace OwlyChatBot.Models.Dashboard
         public Dictionary<string, List<WordStat>> TopWordsByPOS { get; set; } = new();
         public List<POSUsageStat> POSUsageCounts { get; set; } = new();
         public List<POSWordCountStat> POSWordCounts { get; set; } = new();
+
+        public string AverageSessionDuration { get; set; }
+
     }
 
     public class WordStat
