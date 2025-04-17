@@ -32,13 +32,16 @@ namespace OwlyChatBot.Controllers
             if (durations != null && durations.Count > 0)
             {
                 double avgSeconds = durations.Average();
-                data.AverageSessionDuration = TimeSpan.FromSeconds(avgSeconds).ToString(@"hh\:mm\:ss");
-            } else
+                int roundedTotal = (int)Math.Round(avgSeconds);
+
+                data.AverageSessionDuration = TimeSpan.FromSeconds(roundedTotal).ToString(@"hh\:mm\:ss");
+            }
+            else
             {
                 data.AverageSessionDuration = "00:00:00";
             }
 
-                return View(data);
+            return View(data);
         }
     }
 }

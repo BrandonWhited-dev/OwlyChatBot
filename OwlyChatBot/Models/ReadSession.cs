@@ -31,8 +31,21 @@ namespace OwlyChatBot.Models
                 // Iterate over the rows and add each duration to the list
                 foreach (DataRow row in sessionData.Rows)
                 {
+                    // debug lines
+                    var rawVal = row["Duration"];
+                    Console.WriteLine("Raw duration from DB: " + rawVal);
+
+
                     durations.Add((int)row["Duration"]);
                 }
+
+                //debug statements
+                Console.WriteLine("Full list of durations:");
+                foreach (var d in durations)
+                {
+                    Console.WriteLine(d + " seconds");
+                }
+
                 return durations;
             }
             catch (Exception e)
