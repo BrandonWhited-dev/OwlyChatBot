@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using OwlyChatBot.Services;
@@ -6,34 +7,37 @@ using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Register IHttpContextAccessor before other services
+builder.Services.AddHttpContextAccessor();
+
 // Add authentication services
 builder.Services.AddAuthentication(options =>
 {
-    options.DefaultAuthenticateScheme = OpenIdConnectDefaults.AuthenticationScheme;
-    options.DefaultSignInScheme = OpenIdConnectDefaults.AuthenticationScheme;
+    options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
 })
-.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme) // 🔹 Add Cookie authentication
+.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme)
 .AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, options =>
 {
-
+    // Your OpenID Connect configuration (e.g., AWS Cognito setup)
     string authority = Environment.GetEnvironmentVariable("AUTH_OIDC_AUTHORITY");
     string clientId = Environment.GetEnvironmentVariable("AUTH_OIDC_CLIENT_ID");
     string clientSecret = Environment.GetEnvironmentVariable("AUTH_OIDC_CLIENT_SECRET");
-
 
     options.Authority = authority;
     options.ClientId = clientId;
     options.ClientSecret = clientSecret;
     options.ResponseType = "code";
-    options.CallbackPath = "/signin-oidc";  // Ensure this matches AWS Cognito
+    options.CallbackPath = "/signin-oidc";  // Ensure this matches AWS Cognito callback
     options.SaveTokens = true;
-    options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme; // Ensure SignInScheme is set properly
+    options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.ClaimActions.MapUniqueJsonKey("custom:Admin", "custom:Admin");
 
     // Add the necessary scopes
-    options.Scope.Add("openid");   // Required for OpenID Connect
-    options.Scope.Add("profile");  // Optional: Request basic profile information
-    options.Scope.Add("email");    // Optional: Request email information from user
+    options.Scope.Add("openid");
+    options.Scope.Add("profile");
+    options.Scope.Add("email");
 
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -44,6 +48,8 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true
     };
 });
+
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient();
@@ -51,6 +57,7 @@ builder.Services.AddSignalR();
 builder.Services.AddAuthorization();
 builder.Services.AddHttpClient<DashboardAPIClient>();
 builder.Services.AddSingleton<OwlyChatBot.Models.DBConnect>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -68,7 +75,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-//regester signalr hub
+// Register signalr hub
 app.MapHub<ChatHub>("/chathub");
 
 app.MapControllerRoute(

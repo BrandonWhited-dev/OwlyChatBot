@@ -1,4 +1,5 @@
 ﻿<!DOCTYPE html>
+@using System.Security.Claims
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -31,13 +32,23 @@
                         </li>
                     </ul>
 
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a class="nav-link text-white" asp-area="" asp-controller="AdminDashboard" asp-action="Index">Dashboard</a>
-                        </li>
+                   <ul class="navbar-nav ms-auto">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            var isAdmin = User.HasClaim(c => c.Type == "custom:Admin" && c.Value == "true");
+
+                            if (isAdmin)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-area="" asp-controller="AdminDashboard" asp-action="Index">Dashboard</a>
+                                </li>
+                            }
+                        }
+
                         <li class="nav-item">
                             <a class="nav-link text-white" asp-area="" asp-controller="Home" asp-action="Resource">Resource</a>
                         </li>
+
                         <!-- Contact Dropdown -->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle text-white" href="#" id="contactDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -45,21 +56,21 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="contactDropdown">
                                 <li>
-                                    <span class="dropdown-item-text fw-bold">24/7 Temple Hotline</span>
-                                    <div class="small text-muted ps-3">(215-111-1111)</div>
+                                    <span class="dropdown-item-text fw-bold">24/7 Crisis Support</span>
+                                    <a href="tel:+12152047276">(215) 204-7276</a>
                                 </li>
                                 <li>
                                     <span class="dropdown-item-text fw-bold">Counseling Service</span>
-                                    <div class="small text-muted ps-3">(215-111-1111)</div>
+                                    <a href="tel:+12152047276">(215) 204-7276</a>
                                 </li>
                                 <li>
                                     <span class="dropdown-item-text fw-bold">Advising</span>
-                                    <div class="small text-muted ps-3">(215-111-1111)</div>
+                                    <a href="tel:+12152047276">(215) 204-7276</a>
                                 </li>
                             </ul>
-
                         </li>
                     </ul>
+
                 </div>
             </div>
         </nav>
