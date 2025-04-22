@@ -1,0 +1,200 @@
+﻿@using System.Text.Json
+
+@model OwlyChatBot.Models.Dashboard.DashboardDTO
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<link rel="stylesheet" href="~/css/dashboard.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<div class="container mt-5">
+    <div class="section mb-5">
+        <h2 class="section-title">Word Usage Dashboard</h2>
+        <div class="filter-box">
+            <label for="posFilter" class="form-label">Filter by Part of Speech:</label>
+            <select id="posFilter" class="form-select">
+                <option value="overall">Top 10 Overall</option>
+                @foreach (var pos in Model.TopWordsByPOS.Keys.OrderBy(k => k))
+                {
+                    <option value="@pos">@pos</option>
+                }
+            </select>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-hover" id="wordTable">
+                    <thead>
+                        <tr>
+                            <th>Word</th>
+                            <th>Part of Speech</th>
+                            <th>Usage Count</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wordTableBody">
+                        @foreach (var word in Model.TopWordsOverall.OrderByDescending(w => w.UsageCount))
+                        {
+                            <tr>
+                                <td>@word.Word</td>
+                                <td><span class="badge pos-badge">@word.POS</span></td>
+                                <td>@word.UsageCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <hr class="divider" />
+
+        <div class="section mb-4">
+            <h4 class="section-subtitle">User Session Stats</h4>
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Average Session Duration</h5>
+                    <p class="display-6">@Model.AverageSessionDuration</p>
+                </div>
+            </div>
+        </div>
+
+    <hr class="divider" />
+
+    <div class="section">
+        <h4 class="section-subtitle">Visual Statistics</h4>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="text-center">Total Usage by Part of Speech</h5>
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="text-center">Word Count by Part of Speech</h5>
+                        <canvas id="countChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const posData = @Html.Raw(JsonSerializer.Serialize(Model.TopWordsByPOS));
+        const overallData = @Html.Raw(JsonSerializer.Serialize(Model.TopWordsOverall));
+        const usageStats = @Html.Raw(JsonSerializer.Serialize(Model.POSUsageCounts));
+        const wordCounts = @Html.Raw(JsonSerializer.Serialize(Model.POSWordCounts));
+
+        const tableBody = document.getElementById('wordTableBody');
+        const filter = document.getElementById('posFilter');
+
+        filter.addEventListener('change', function () {
+            const selected = this.value;
+            let data = (selected === "overall") ? overallData : posData[selected] || [];
+
+            tableBody.innerHTML = '';
+
+            data.sort((a, b) => b.UsageCount - a.UsageCount).forEach(word => {
+                const row = `<tr>
+                    <td>${word.Word}</td>
+                    <td><span class="badge pos-badge">${word.POS}</span></td>
+                    <td>${word.UsageCount}</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        });
+        // 🍩 Doughnut Chart – Total Usage Count by POS
+        new Chart(document.getElementById('usageChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: usageStats.map(s => s.POS),
+                datasets: [{
+                    label: 'Total Usage Count by Part of Speech',
+                    data: usageStats.map(s => s.UsageCount),
+                    backgroundColor: [
+                        '#3498db', '#9b59b6', '#f1c40f', '#e67e22', '#1abc9c', '#2ecc71'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                return `${label}: ${value} total word uses`;
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 16
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'How Often Words of Each Part of Speech Were Used'
+                    }
+                }
+            }
+        });
+
+        // 📊 Bar Chart – Unique Word Count by POS
+        new Chart(document.getElementById('countChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: wordCounts.map(s => s.POS),
+                datasets: [{
+                    label: 'Unique Words by Part of Speech',
+                    data: wordCounts.map(s => s.UsageCount), // still correct!
+                    backgroundColor: '#2f3542'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return `${context.label}: ${context.parsed.y} unique words`;
+                            }
+                        }
+                    },
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Total Number of Unique Words per Part of Speech'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Word Count'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Part of Speech'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

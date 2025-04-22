@@ -15,32 +15,48 @@ namespace OwlyChatBot.Models
         /// </summary>
         private string model = "gpt-3.5-turbo";
 
+        /// <summary>
+        /// Holds the current session object which may track metadata or session-specific data.
+        /// </summary>
         private Session currentSession;
 
+        /// <summary>
+        /// Gets the current session associated with the chat.
+        /// </summary>
         public Session CurrentSession
         {
             get { return currentSession; }
         }
 
-        // Public getter for accessing the model name
+        /// <summary>
+        /// Public getter for accessing the model name.
+        /// </summary>
         public string Model { get => model; }
 
         /// <summary>
         /// The list of messages in the conversation.
+        /// Each message contains a role (system, user, or assistant) and corresponding content.
         /// </summary>
         private List<Message> messages = new List<Message>();
 
-        // Public getter for accessing the messages list
+        /// <summary>
+        /// Public getter for accessing the messages list.
+        /// </summary>
         public List<Message> Messages { get => messages; }
 
-        //  TODO: refine initial prompt
+        // TODO: refine initial prompt
+        /// <summary>
+        /// The default system prompt that sets the assistant's tone and behavior.
+        /// Meant to position the assistant as a friendly, supportive companion.
+        /// </summary>
         private string prompt = "You are 'Owly,' a friendly AI assistant designed to be supportive in a casual, conversational tone. " +
-    "If the user expresses distress, offer support and provide mental health resources. Otherwise, be uplifting, encouraging, " +
-    "and positive. You are a supportive companion, not a therapist.";
+            "If the user expresses distress, offer support and provide mental health resources. Otherwise, be uplifting, encouraging, " +
+            "and positive. You are a supportive companion, not a therapist.";
 
         /// <summary>
         /// Default constructor for ChatLog.
         /// Initializes the conversation with a system message setting the bot's identity.
+        /// Also starts a new session.
         /// </summary>
         public ChatLog()
         {
@@ -49,10 +65,14 @@ namespace OwlyChatBot.Models
             // Start session
             currentSession = new Session();
         }
-        // add reources to prompt and a new constructor
+
+        /// <summary>
+        /// Overloaded constructor that allows refining the default prompt with additional behavior or context.
+        /// </summary>
+        /// <param name="promptRefinement">Additional instruction or customization to append to the base prompt.</param>
         public ChatLog(string promptRefinement)
         {
-          prompt += promptRefinement;
+            prompt += promptRefinement;
             messages.Add(new Message(Roles.system, prompt));
             currentSession = new Session();
         }
@@ -71,7 +91,9 @@ namespace OwlyChatBot.Models
         /// Serializes the chat log into a JSON format suitable for the OpenAI API.
         /// The format is adjusted to meet the API's expected input structure.
         /// </summary>
-        /// <returns>A JSON string representing the chat history, including model and message roles/content.</returns>
+        /// <returns>
+        /// A JSON string representing the chat history, including model and message roles/content.
+        /// </returns>
         public string SerializeForChatGPT()
         {
             // Prepare an anonymous object to match the API's request format
